@@ -1,0 +1,61 @@
+{
+  "_about": "Numbers that tune the game. Change them freely; the game reads this file at start.",
+  "day_seconds": 144,
+  "start_date": {
+    "year": 2026,
+    "month": 10,
+    "day": 1,
+    "hour": 8,
+    "minute": 0
+  },
+  "start_money": 20,
+  "player_fee": 5,
+  "player_speed": 220,
+  "bike_speed_multiplier": 5,
+  "talk_distance": 70,
+  "conversation": {
+    "base_questions": 3,
+    "extra_question_every_charisma": 4,
+    "max_questions": 5,
+    "base_impact": 15,
+    "impact_per_speaking": 3,
+    "impact_per_book": 2,
+    "max_impact": 50,
+    "bad_answer_multiplier": 1.8,
+    "min_interest": 5,
+    "max_interest": 95
+  },
+  "autosave_every_game_hours": 1,
+  "debug_speeds": [
+    1,
+    5,
+    20
+  ],
+  "reading_group_hours": 2,
+  "player_storage": 10,
+  "posters": {
+    "_about": "Postering numbers. Quality runs 1 to 5. Tear chances are per poster per day, after its first day.",
+    "design_hours": 3,
+    "print_cost_each": 0.5,
+    "print_batches": [
+      10,
+      25,
+      50
+    ],
+    "posters_per_person": 10,
+    "postering_hours": 2,
+    "area_radius": 220,
+    "police_fine": 50,
+    "police_chance_day": 0.4,
+    "police_chance_night": 0.05,
+    "night_starts_hour": 19,
+    "night_ends_hour": 7,
+    "tear_base": 0.15,
+    "tear_per_traffic": 0.25,
+    "tear_per_antagonist": 3.0,
+    "interest_per_poster": 0.4,
+    "topic_match_multiplier": 2.0,
+    "off_topic_multiplier": 0.5,
+    "max_daily_boost": 6
+  }
+}

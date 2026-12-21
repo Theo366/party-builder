@@ -1,0 +1,8 @@
+[
+  {"id": "bike", "name": "Second-hand bike", "kind": "starting",
+   "description": "You start with a bike and move five times faster."},
+  {"id": "savings", "name": "Some savings", "kind": "starting",
+   "description": "You start with £60 more in the party treasury."},
+  {"id": "well_read", "name": "Well read", "kind": "starting",
+   "description": "You have already read The Communist Manifesto."}
+]

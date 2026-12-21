@@ -1,0 +1,9 @@
+[
+  {"id": "poster_design", "name": "Poster design", "description": "Designs posters and flyers. Better designs get noticed more."},
+  {"id": "postering", "name": "Postering", "description": "Puts posters up fast and knows where they stay up."},
+  {"id": "flyering", "name": "Flyering", "description": "Hands out flyers and starts conversations on the street."},
+  {"id": "social_media", "name": "Social media", "description": "Runs the party's accounts and spreads word of events."},
+  {"id": "article_writing", "name": "Article writing", "description": "Writes for the party newspaper."},
+  {"id": "speech_writing", "name": "Speech writing", "description": "Writes speeches for rallies and meetings."},
+  {"id": "paper_sales", "name": "Paper sales", "description": "Sells the newspaper at stalls and on the street."}
+]

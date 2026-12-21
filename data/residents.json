@@ -1,0 +1,632 @@
+[
+ {
+  "id": "amara_okafor",
+  "name": "Amara Okafor",
+  "layer": "student",
+  "job": "English student",
+  "district": "hill",
+  "home": "Churchill College, room 22",
+  "storage": 15,
+  "topics": [
+   "democracy",
+   "tuition"
+  ],
+  "interest": 34,
+  "skill": "poster_design",
+  "fee": 2,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "ben_hughes",
+  "name": "Ben Hughes",
+  "layer": "student",
+  "job": "Engineering student",
+  "district": "johns",
+  "home": "St John's College, room 34",
+  "storage": 5,
+  "topics": [
+   "women",
+   "tuition"
+  ],
+  "interest": 57,
+  "skill": "social_media",
+  "fee": 2,
+  "stats": {
+   "charisma": 1,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "chloe_patel",
+  "name": "Chloe Patel",
+  "layer": "student",
+  "job": "History student",
+  "district": "west",
+  "home": "Robinson College, room 29",
+  "storage": 5,
+  "topics": [
+   "democracy",
+   "tuition"
+  ],
+  "interest": 70,
+  "skill": "article_writing",
+  "fee": 3,
+  "stats": {
+   "charisma": 3,
+   "speaking": 3,
+   "organisation": 2
+  }
+ },
+ {
+  "id": "daniel_wright",
+  "name": "Daniel Wright",
+  "layer": "student",
+  "job": "Engineering student",
+  "district": "centre",
+  "home": "Trinity College, room 5",
+  "storage": 5,
+  "topics": [
+   "housing",
+   "women"
+  ],
+  "interest": 38,
+  "skill": "speech_writing",
+  "fee": 5,
+  "stats": {
+   "charisma": 1,
+   "speaking": 3,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "ellie_thompson",
+  "name": "Ellie Thompson",
+  "layer": "student",
+  "job": "Economics student",
+  "district": "sidgwick",
+  "home": "Newnham College, room 38",
+  "storage": 10,
+  "topics": [
+   "democracy",
+   "climate"
+  ],
+  "interest": 67,
+  "skill": "flyering",
+  "fee": 2,
+  "stats": {
+   "charisma": 2,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "farah_hussain",
+  "name": "Farah Hussain",
+  "layer": "student",
+  "job": "Classics student",
+  "district": "downing",
+  "home": "Downing College, room 6",
+  "storage": 5,
+  "topics": [
+   "women",
+   "democracy"
+  ],
+  "interest": 43,
+  "skill": "postering",
+  "fee": 5,
+  "stats": {
+   "charisma": 2,
+   "speaking": 2,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "george_evans",
+  "name": "George Evans",
+  "layer": "student",
+  "job": "Medicine student",
+  "district": "backs",
+  "home": "King's College, room 31",
+  "storage": 10,
+  "topics": [
+   "climate",
+   "tuition"
+  ],
+  "interest": 41,
+  "skill": "poster_design",
+  "fee": 3,
+  "stats": {
+   "charisma": 3,
+   "speaking": 2,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "hannah_lewis",
+  "name": "Hannah Lewis",
+  "layer": "student",
+  "job": "Medicine student",
+  "district": "newnham",
+  "home": "Newnham College, room 33",
+  "storage": 15,
+  "topics": [
+   "tuition",
+   "democracy"
+  ],
+  "interest": 68,
+  "skill": "social_media",
+  "fee": 3,
+  "stats": {
+   "charisma": 3,
+   "speaking": 2,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "isaac_cohen",
+  "name": "Isaac Cohen",
+  "layer": "student",
+  "job": "English student",
+  "district": "hill",
+  "home": "Churchill College, room 23",
+  "storage": 15,
+  "topics": [
+   "tuition",
+   "housing"
+  ],
+  "interest": 32,
+  "skill": "article_writing",
+  "fee": 4,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 2
+  }
+ },
+ {
+  "id": "jas_kaur",
+  "name": "Jas Kaur",
+  "layer": "student",
+  "job": "Maths student",
+  "district": "johns",
+  "home": "St John's College, room 40",
+  "storage": 15,
+  "topics": [
+   "housing",
+   "women"
+  ],
+  "interest": 35,
+  "skill": "speech_writing",
+  "fee": 2,
+  "stats": {
+   "charisma": 3,
+   "speaking": 3,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "kieran_walsh",
+  "name": "Kieran Walsh",
+  "layer": "student",
+  "job": "Politics student",
+  "district": "west",
+  "home": "Robinson College, room 5",
+  "storage": 10,
+  "topics": [
+   "housing",
+   "women"
+  ],
+  "interest": 58,
+  "skill": "flyering",
+  "fee": 5,
+  "stats": {
+   "charisma": 3,
+   "speaking": 2,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "lucy_barnes",
+  "name": "Lucy Barnes",
+  "layer": "student",
+  "job": "Medicine student",
+  "district": "centre",
+  "home": "Trinity College, room 31",
+  "storage": 10,
+  "topics": [
+   "women",
+   "tuition"
+  ],
+  "interest": 37,
+  "skill": "postering",
+  "fee": 5,
+  "stats": {
+   "charisma": 1,
+   "speaking": 2,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "mo_ahmed",
+  "name": "Mo Ahmed",
+  "layer": "student",
+  "job": "Law student",
+  "district": "sidgwick",
+  "home": "Newnham College, room 17",
+  "storage": 15,
+  "topics": [
+   "climate",
+   "women"
+  ],
+  "interest": 35,
+  "skill": "poster_design",
+  "fee": 4,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 2
+  }
+ },
+ {
+  "id": "niamh_obrien",
+  "name": "Niamh O'Brien",
+  "layer": "student",
+  "job": "Law student",
+  "district": "downing",
+  "home": "Downing College, room 10",
+  "storage": 10,
+  "topics": [
+   "women",
+   "climate"
+  ],
+  "interest": 52,
+  "skill": "social_media",
+  "fee": 4,
+  "stats": {
+   "charisma": 1,
+   "speaking": 1,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "oliver_grant",
+  "name": "Oliver Grant",
+  "layer": "student",
+  "job": "Engineering student",
+  "district": "backs",
+  "home": "King's College, room 11",
+  "storage": 10,
+  "topics": [
+   "democracy",
+   "climate"
+  ],
+  "interest": 61,
+  "skill": "article_writing",
+  "fee": 2,
+  "stats": {
+   "charisma": 2,
+   "speaking": 2,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "priya_shah",
+  "name": "Priya Shah",
+  "layer": "student",
+  "job": "Law student",
+  "district": "newnham",
+  "home": "Newnham College, room 11",
+  "storage": 10,
+  "topics": [
+   "housing",
+   "climate"
+  ],
+  "interest": 66,
+  "skill": "speech_writing",
+  "fee": 5,
+  "stats": {
+   "charisma": 3,
+   "speaking": 3,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "rhys_morgan",
+  "name": "Rhys Morgan",
+  "layer": "student",
+  "job": "Maths student",
+  "district": "hill",
+  "home": "Churchill College, room 5",
+  "storage": 15,
+  "topics": [
+   "women",
+   "tuition"
+  ],
+  "interest": 55,
+  "skill": "flyering",
+  "fee": 4,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 2
+  }
+ },
+ {
+  "id": "sophie_clarke",
+  "name": "Sophie Clarke",
+  "layer": "student",
+  "job": "Engineering student",
+  "district": "johns",
+  "home": "St John's College, room 5",
+  "storage": 5,
+  "topics": [
+   "climate",
+   "tuition"
+  ],
+  "interest": 58,
+  "skill": "postering",
+  "fee": 3,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "tom_bennett",
+  "name": "Tom Bennett",
+  "layer": "service",
+  "job": "Library assistant",
+  "district": "market",
+  "home": "16 Fitzroy Street",
+  "storage": 20,
+  "topics": [
+   "climate",
+   "wages"
+  ],
+  "interest": 33,
+  "skill": "speech_writing",
+  "fee": 5,
+  "stats": {
+   "charisma": 1,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "uche_nwosu",
+  "name": "Uche Nwosu",
+  "layer": "service",
+  "job": "Hotel cleaner",
+  "district": "castle",
+  "home": "51 Shelly Row",
+  "storage": 30,
+  "topics": [
+   "wages",
+   "climate"
+  ],
+  "interest": 40,
+  "skill": "poster_design",
+  "fee": 8,
+  "stats": {
+   "charisma": 2,
+   "speaking": 2,
+   "organisation": 2
+  }
+ },
+ {
+  "id": "vicky_hall",
+  "name": "Vicky Hall",
+  "layer": "service",
+  "job": "Bar worker",
+  "district": "newnham",
+  "home": "64 Grantchester Street",
+  "storage": 20,
+  "topics": [
+   "nhs",
+   "women"
+  ],
+  "interest": 31,
+  "skill": "postering",
+  "fee": 5,
+  "stats": {
+   "charisma": 3,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "will_turner",
+  "name": "Will Turner",
+  "layer": "service",
+  "job": "Call-centre worker",
+  "district": "centre",
+  "home": "5 Portugal Place",
+  "storage": 30,
+  "topics": [
+   "wages",
+   "nhs"
+  ],
+  "interest": 44,
+  "skill": "paper_sales",
+  "fee": 6,
+  "stats": {
+   "charisma": 3,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "yasmin_ali",
+  "name": "Yasmin Ali",
+  "layer": "service",
+  "job": "Call-centre worker",
+  "district": "market",
+  "home": "111 Hobson Street",
+  "storage": 30,
+  "topics": [
+   "housing",
+   "nhs"
+  ],
+  "interest": 32,
+  "skill": "flyering",
+  "fee": 6,
+  "stats": {
+   "charisma": 3,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "zara_khan",
+  "name": "Zara Khan",
+  "layer": "service",
+  "job": "Delivery rider",
+  "district": "castle",
+  "home": "106 Shelly Row",
+  "storage": 40,
+  "topics": [
+   "climate",
+   "women"
+  ],
+  "interest": 22,
+  "skill": "speech_writing",
+  "fee": 6,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "aidan_price",
+  "name": "Aidan Price",
+  "layer": "service",
+  "job": "Care worker",
+  "district": "market",
+  "home": "6 Hobson Street",
+  "storage": 30,
+  "topics": [
+   "women",
+   "nhs"
+  ],
+  "interest": 32,
+  "skill": "poster_design",
+  "fee": 6,
+  "stats": {
+   "charisma": 2,
+   "speaking": 1,
+   "organisation": 1
+  }
+ },
+ {
+  "id": "bella_rossi",
+  "name": "Bella Rossi",
+  "layer": "service",
+  "job": "Care worker",
+  "district": "castle",
+  "home": "16 Shelly Row",
+  "storage": 20,
+  "topics": [
+   "women",
+   "wages"
+  ],
+  "interest": 23,
+  "skill": "postering",
+  "fee": 8,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 2
+  }
+ },
+ {
+  "id": "callum_reid",
+  "name": "Callum Reid",
+  "layer": "service",
+  "job": "Bar worker",
+  "district": "newnham",
+  "home": "105 Derby Street",
+  "storage": 15,
+  "topics": [
+   "women",
+   "housing"
+  ],
+  "interest": 22,
+  "skill": "paper_sales",
+  "fee": 10,
+  "stats": {
+   "charisma": 2,
+   "speaking": 3,
+   "organisation": 2
+  }
+ },
+ {
+  "id": "dev_mehta",
+  "name": "Dev Mehta",
+  "layer": "service",
+  "job": "Care worker",
+  "district": "centre",
+  "home": "14 Green Street",
+  "storage": 40,
+  "topics": [
+   "housing",
+   "climate"
+  ],
+  "interest": 20,
+  "skill": "flyering",
+  "fee": 5,
+  "stats": {
+   "charisma": 1,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "erin_fraser",
+  "name": "Erin Fraser",
+  "layer": "service",
+  "job": "Shop assistant",
+  "district": "market",
+  "home": "118 King Street",
+  "storage": 40,
+  "topics": [
+   "climate",
+   "housing"
+  ],
+  "interest": 19,
+  "skill": "speech_writing",
+  "fee": 8,
+  "stats": {
+   "charisma": 1,
+   "speaking": 1,
+   "organisation": 3
+  }
+ },
+ {
+  "id": "femi_adeyemi",
+  "name": "Femi Adeyemi",
+  "layer": "service",
+  "job": "Call-centre worker",
+  "district": "castle",
+  "home": "86 Shelly Row",
+  "storage": 20,
+  "topics": [
+   "housing",
+   "wages"
+  ],
+  "interest": 22,
+  "skill": "poster_design",
+  "fee": 10,
+  "stats": {
+   "charisma": 2,
+   "speaking": 1,
+   "organisation": 2
+  }
+ }
+]

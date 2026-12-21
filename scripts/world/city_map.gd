@@ -1,0 +1,88 @@
+extends Node2D
+## Draws the placeholder city from map data: districts, river, roads, landmarks.
+## Real pixel-art tiles will replace this drawing later; the data stays the same.
+
+var map_data: Dictionary
+
+
+var area_preview = null   # Vector2 or null: the postering area being chosen
+var area_radius := 220.0
+
+
+func setup(data: Dictionary) -> void:
+	map_data = data
+	Game.posters_changed.connect(queue_redraw)
+	queue_redraw()
+
+
+func show_area(centre, radius: float) -> void:
+	area_preview = centre
+	area_radius = radius
+	queue_redraw()
+
+
+func map_size() -> Vector2:
+	var s: Array = map_data.get("size", [2000, 2000])
+	return Vector2(s[0], s[1])
+
+
+func district_at(point: Vector2) -> Dictionary:
+	for d in map_data.get("districts", []):
+		if _rect(d["rect"]).has_point(point):
+			return d
+	return {}
+
+
+func district_by_id(id: String) -> Dictionary:
+	for d in map_data.get("districts", []):
+		if d["id"] == id:
+			return d
+	return {}
+
+
+func random_point_in(district: Dictionary, rng: RandomNumberGenerator) -> Vector2:
+	var r := _rect(district["rect"]).grow(-40)
+	return Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
+
+
+func _draw() -> void:
+	if map_data.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	draw_rect(Rect2(Vector2.ZERO, map_size()), Color(map_data["ground_colour"]))
+	for d in map_data["districts"]:
+		var r := _rect(d["rect"])
+		draw_rect(r, Color(d["colour"]))
+		draw_rect(r, Color(1, 1, 1, 0.06), false, 4.0)
+	var river: Dictionary = map_data["river"]
+	draw_polyline(_points(river["points"]), Color(river["colour"]), float(river["width"]))
+	for road in map_data["roads"]:
+		var pts := _points(road["points"])
+		draw_polyline(pts, Color("#1d1c1a"), 30.0)
+		draw_polyline(pts, Color("#55524b"), 22.0)
+	for lm in map_data["landmarks"]:
+		var r := _rect(lm["rect"])
+		draw_rect(r, Color("#5e5a52"))
+		draw_rect(r, Color("#2a2825"), false, 4.0)
+		draw_string(font, r.position + Vector2(8, r.size.y / 2 + 8), lm["name"], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, 18, Color("#e8e0cf"))
+	for p in Game.posters_up:
+		var at := Vector2(p["x"], p["y"])
+		draw_rect(Rect2(at - Vector2(7, 9), Vector2(14, 18)), Color("#c4302b"))
+		draw_rect(Rect2(at - Vector2(5, 5), Vector2(10, 3)), Color("#f2ead8"))
+	if area_preview != null:
+		draw_circle(area_preview, area_radius, Color(0.77, 0.19, 0.17, 0.18))
+		draw_arc(area_preview, area_radius, 0, TAU, 64, Color(0.77, 0.19, 0.17, 0.9), 4.0)
+	for d in map_data["districts"]:
+		var r := _rect(d["rect"])
+		draw_string(font, r.position + Vector2(16, 40), d["name"].to_upper(), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 32, 26, Color(1, 1, 1, 0.35))
+
+
+func _rect(a: Array) -> Rect2:
+	return Rect2(a[0], a[1], a[2], a[3])
+
+
+func _points(arr: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in arr:
+		out.append(Vector2(p[0], p[1]))
+	return out

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "what_do_you_want",
+    "topics": [],
+    "layers": [],
+    "text": "A communist party? What do you actually want?",
+    "answers": [
+      {"text": "For working people to run society in their own interest, instead of a small class of owners running it for profit.", "quality": 0.8, "reaction": "Hm. Put like that, it doesn't sound so strange."},
+      {"text": "The Manifesto says all history is the history of class struggle. We want to end that by ending class society itself.", "quality": 1.0, "requires_book": "manifesto", "reaction": "Class struggle... yeah, I can see that, actually."},
+      {"text": "Revolution. Obviously.", "quality": -0.8, "reaction": "Right. OK then."},
+      {"text": "Mostly just to be a bit fairer, I suppose.", "quality": 0.2, "reaction": "Isn't that what everyone says?"}
+    ]
+  },
+  {
+    "id": "failed_everywhere",
+    "topics": [],
+    "layers": [],
+    "text": "Didn't communism fail everywhere it was tried?",
+    "answers": [
+      {"text": "What collapsed in the USSR was a bureaucracy that took power away from workers. We stand for control from below, by elected and recallable delegates.", "quality": 0.9, "requires_book": "state_revolution", "reaction": "I didn't know that was even a position."},
+      {"text": "Look around Cambridge: record rents and food banks. Capitalism isn't exactly working for most people either.", "quality": 0.6, "reaction": "That's fair. It's grim at the moment."},
+      {"text": "That's all just Western propaganda.", "quality": -0.9, "reaction": "I don't think it's that simple."},
+      {"text": "Let's not talk about history.", "quality": -0.3, "reaction": "Bit of a dodge, isn't it?"}
+    ]
+  },
+  {
+    "id": "rent_market",
+    "topics": ["housing"],
+    "layers": [],
+    "text": "My rent went up again. Isn't that just the market?",
+    "answers": [
+      {"text": "Landlords profit from owning homes we need, not from making anything. As long as housing is run for profit, rent rises when people have no choice.", "quality": 1.0, "reaction": "That's exactly how it feels."},
+      {"text": "Tenants who organise together can and do win rent freezes and repairs. You don't have to face your landlord alone.", "quality": 0.8, "reaction": "I'd be up for that, honestly."},
+      {"text": "It's supply and demand. We need more houses built.", "quality": 0.1, "reaction": "So... nothing to be done, then?"},
+      {"text": "Once we have socialism, rent won't exist.", "quality": -0.6, "reaction": "Cool. My rent's due on Friday though."}
+    ]
+  },
+  {
+    "id": "always_skint",
+    "topics": ["wages"],
+    "layers": ["service"],
+    "text": "I work forty hours a week. Why am I always skint?",
+    "answers": [
+      {"text": "Your wage pays for your time, but what you produce in that time is worth more than your wage. The difference is the owner's profit.", "quality": 1.0, "requires_book": "wage_labour", "reaction": "So the harder I work, the richer they get. Makes sense."},
+      {"text": "Because wages have barely moved while rent and food have gone up. That's a choice made by the people at the top.", "quality": 0.7, "reaction": "Tell me about it."},
+      {"text": "Have you thought about asking for a raise?", "quality": -0.4, "reaction": "Oh, thanks, I'll just do that then."},
+      {"text": "Workplaces with a union usually pay more. We help people organise one.", "quality": 0.8, "reaction": "We've talked about that at work, actually."}
+    ]
+  },
+  {
+    "id": "student_debt",
+    "topics": ["tuition"],
+    "layers": ["student"],
+    "text": "I'm going to leave with fifty grand of debt. Why should politics help?",
+    "answers": [
+      {"text": "University was free in England until 1998. Fees were a political decision, and organised students can reverse political decisions.", "quality": 1.0, "reaction": "Wait, it was free? That's annoying to learn."},
+      {"text": "Debt keeps you working whatever job you can get once you graduate. It's useful to employers.", "quality": 0.6, "reaction": "I hadn't thought about it like that."},
+      {"text": "You'll probably never pay most of it back anyway.", "quality": -0.3, "reaction": "That's not really the point, is it?"},
+      {"text": "Read the Manifesto and you'll understand.", "quality": -0.7, "reaction": "I'm already reading enough for my degree."}
+    ]
+  },
+  {
+    "id": "just_vote",
+    "topics": ["democracy"],
+    "layers": [],
+    "text": "Why not just vote every few years and leave it at that?",
+    "answers": [
+      {"text": "Parliament changes faces, but the civil service, police and courts stay the same. Real change needs organised people outside parliament too.", "quality": 1.0, "requires_book": "state_revolution", "reaction": "True. Nothing really changes, whoever's in."},
+      {"text": "Most rights we have, like the weekend or the vote itself, were won by people organising, not handed down.", "quality": 0.8, "reaction": "Good point."},
+      {"text": "Voting is pointless.", "quality": -0.5, "reaction": "People died for the vote, you know."},
+      {"text": "Vote too, but it's not enough on its own.", "quality": 0.4, "reaction": "Maybe."}
+    ]
+  },
+  {
+    "id": "sexism_attitudes",
+    "topics": ["women"],
+    "layers": [],
+    "text": "Isn't sexism just about people having bad attitudes?",
+    "answers": [
+      {"text": "Engels argued women's oppression grew with private property. Today it lives on in things like unpaid care work and the pay gap, not just attitudes.", "quality": 1.0, "requires_book": "origin_family", "reaction": "The care work thing is so true."},
+      {"text": "Attitudes matter, but so do childcare costs and low pay in jobs mostly done by women.", "quality": 0.7, "reaction": "Yeah, my mum's job is exactly that."},
+      {"text": "Class matters more than gender.", "quality": -0.7, "reaction": "That's a bit dismissive."},
+      {"text": "It's complicated.", "quality": 0.0, "reaction": "Sure."}
+    ]
+  },
+  {
+    "id": "climate_market",
+    "topics": ["climate"],
+    "layers": [],
+    "text": "Can't the market sort out climate change on its own?",
+    "answers": [
+      {"text": "Firms compete for profit, so the cheapest option wins, even if it pollutes. Planning for need instead of profit is how we fix it.", "quality": 0.9, "reaction": "So it's built into how things work."},
+      {"text": "The richest one percent pollute more than the poorest half of humanity. It's a class issue.", "quality": 0.7, "reaction": "That's mad."},
+      {"text": "We're all doomed anyway.", "quality": -0.8, "reaction": "Wow, cheerful."},
+      {"text": "Maybe with the right incentives.", "quality": 0.0, "reaction": "Hm."}
+    ]
+  },
+  {
+    "id": "nhs_small_group",
+    "topics": ["nhs"],
+    "layers": [],
+    "text": "The NHS is falling apart. What can a small group like you do?",
+    "answers": [
+      {"text": "Every campaign that saved a hospital started small. We back health workers when they strike and get people organised around them.", "quality": 0.9, "reaction": "I'd support that."},
+      {"text": "Demand what people need, like safe staffing and fair pay, and show through the fight what the system won't give.", "quality": 1.0, "requires_book": "transitional", "reaction": "That actually sounds like a plan."},
+      {"text": "Not much, honestly.", "quality": -0.6, "reaction": "Then why are you asking me to join?"},
+      {"text": "Write to your MP.", "quality": -0.1, "reaction": "I've done that. Nothing happened."}
+    ]
+  },
+  {
+    "id": "too_busy",
+    "topics": [],
+    "layers": [],
+    "text": "I'd like to help, but I'm really busy.",
+    "answers": [
+      {"text": "We meet once a week for about an hour, and you do as much as you can on top. Small, regular things add up.", "quality": 0.8, "reaction": "An hour a week I could do."},
+      {"text": "Come to one reading group and see if you like it. No commitment.", "quality": 0.6, "reaction": "Alright, one."},
+      {"text": "Everyone's busy. The revolution won't wait.", "quality": -0.8, "reaction": "No pressure, then."},
+      {"text": "Being busy is exactly how the system keeps us from organising. We'll work around your shifts.", "quality": 0.7, "reaction": "That's thoughtful."}
+    ]
+  }
+]

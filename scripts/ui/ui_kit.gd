@@ -1,0 +1,64 @@
+extends RefCounted
+## Shared look for all menus: big readable text, dark panels, party red accents.
+
+const INK := Color("#f2ead8")
+const QUIET := Color("#b9b0a0")
+const RED := Color("#c4302b")
+const PANEL := Color("#1f1d1b")
+const GOOD := Color("#8fcf7a")
+const BAD := Color("#e0776f")
+
+
+static func make_theme() -> Theme:
+	var theme := Theme.new()
+	theme.default_font_size = 28
+	var normal := _box(Color("#35312c"), Color("#6a6258"))
+	var hover := _box(Color("#433d36"), Color("#8a8076"))
+	var pressed := _box(Color("#5a1e1b"), RED)
+	var disabled := _box(Color("#2a2724"), Color("#3c3833"))
+	theme.set_stylebox("normal", "Button", normal)
+	theme.set_stylebox("hover", "Button", hover)
+	theme.set_stylebox("pressed", "Button", pressed)
+	theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	theme.set_stylebox("disabled", "Button", disabled)
+	theme.set_color("font_color", "Button", INK)
+	theme.set_color("font_hover_color", "Button", INK)
+	theme.set_color("font_pressed_color", "Button", INK)
+	theme.set_color("font_disabled_color", "Button", Color("#6f675d"))
+	theme.set_color("font_color", "Label", INK)
+	theme.set_stylebox("panel", "PanelContainer", _box(PANEL, RED, 3, 12))
+	return theme
+
+
+static func _box(bg: Color, border: Color, border_width: int = 2, margin: int = 16) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(border_width)
+	s.set_content_margin_all(margin)
+	return s
+
+
+static func label(text: String, size: int = 28, colour: Color = INK) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", colour)
+	return l
+
+
+static func button(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 88)
+	b.pressed.connect(on_press)
+	return b
+
+
+static func clear(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()

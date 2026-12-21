@@ -1,0 +1,9 @@
+[
+  {"id": "housing", "name": "Rent and housing"},
+  {"id": "wages", "name": "Wages and work"},
+  {"id": "tuition", "name": "Tuition and student debt"},
+  {"id": "nhs", "name": "The NHS"},
+  {"id": "climate", "name": "Climate"},
+  {"id": "women", "name": "Women's oppression"},
+  {"id": "democracy", "name": "Democracy and the state"}
+]

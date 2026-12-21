@@ -1,0 +1,77 @@
+[
+  {
+    "id": "manifesto",
+    "title": "The Communist Manifesto",
+    "author": "Karl Marx and Friedrich Engels",
+    "year": 1848,
+    "read_hours": 6,
+    "requires": [],
+    "gains": {"charisma": 1, "speaking": 1, "organisation": 1},
+    "summary": [
+      "Society has always been split into classes whose interests clash: slave and master, serf and lord, and now worker and capitalist.",
+      "Capitalism has built enormous wealth and connected the world, but it rests on workers who own nothing except their ability to work.",
+      "Because workers are gathered together in workplaces and cities, they can organise. Their goal is to end class society itself.",
+      "Communists are the part of the workers' movement that keeps the interests of the whole class, across every country, in view."
+    ]
+  },
+  {
+    "id": "wage_labour",
+    "title": "Wage Labour and Capital",
+    "author": "Karl Marx",
+    "year": 1849,
+    "read_hours": 8,
+    "requires": ["manifesto"],
+    "gains": {"speaking": 2},
+    "summary": [
+      "A wage is not payment for everything you produce. It is the price of your ability to work for a set time.",
+      "In that time you create more value than your wage. The difference becomes the employer's profit.",
+      "So the interests of worker and employer pull in opposite directions: what one gains, the other loses.",
+      "Even when wages rise, the gap between workers and owners tends to grow."
+    ]
+  },
+  {
+    "id": "origin_family",
+    "title": "The Origin of the Family, Private Property and the State",
+    "author": "Friedrich Engels",
+    "year": 1884,
+    "read_hours": 12,
+    "requires": ["manifesto"],
+    "gains": {"speaking": 1, "charisma": 1},
+    "summary": [
+      "The family as we know it has not always existed. Its forms have changed along with how people produce what they need.",
+      "Engels argues that women's oppression grew alongside private property and the wish to pass it on to heirs.",
+      "The state also appeared with class society, as a power standing above the people to keep order between classes.",
+      "Ending women's oppression is therefore tied to changing how society is organised, not only to changing attitudes."
+    ]
+  },
+  {
+    "id": "state_revolution",
+    "title": "The State and Revolution",
+    "author": "Vladimir Lenin",
+    "year": 1917,
+    "read_hours": 12,
+    "requires": ["manifesto"],
+    "gains": {"organisation": 2},
+    "summary": [
+      "The state is not a neutral referee. Its core is bodies of armed people, prisons and officials that protect the existing order.",
+      "Elections change who sits in parliament, but the permanent machinery of the state stays the same.",
+      "Lenin, drawing on the Paris Commune of 1871, argues workers need their own democratic bodies, with recallable delegates paid a worker's wage.",
+      "Such a workers' state is meant to wither away as classes disappear."
+    ]
+  },
+  {
+    "id": "transitional",
+    "title": "The Transitional Programme",
+    "author": "Leon Trotsky",
+    "year": 1938,
+    "read_hours": 8,
+    "requires": ["state_revolution"],
+    "gains": {"organisation": 1, "speaking": 1},
+    "summary": [
+      "There is a gap between people's everyday demands and the goal of socialism.",
+      "Trotsky proposes demands that start from real needs, such as wages that rise with prices or work shared out to end unemployment.",
+      "Fighting for these demands shows, through experience, the limits of what the system will give.",
+      "The task of a revolutionary organisation is to build that bridge from today's struggles to tomorrow's."
+    ]
+  }
+]
