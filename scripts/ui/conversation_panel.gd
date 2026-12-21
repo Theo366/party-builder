@@ -19,12 +19,27 @@ func open_for(resident_node: Node2D) -> void:
 	elif not Game.can_talk_today(data["id"]):
 		_show_message("%s has already talked to you today. Try again tomorrow." % data["name"])
 	else:
-		questions = Game.pick_questions(data)
-		index = 0
 		interest = float(Game.resident_state[data["id"]]["interest"])
-		Game.mark_talked(data["id"])
-		_show_question()
+		_show_intro()
 	open_panel()
+
+
+func _show_intro() -> void:
+	## Shows how open someone is before committing, so you can walk away for free.
+	_header()
+	content.add_child(_interest_label())
+	var hint := "Very unlikely to join right now. Posters on their topics can soften them up first." if interest < 20.0 \
+		else ("Might be persuaded." if interest < 50.0 else "Seems open to the idea.")
+	content.add_child(UiKit.label(hint, 24, UiKit.QUIET))
+	content.add_child(UiKit.button("Start talking", _start_conversation))
+	content.add_child(UiKit.button("Walk away", _close))
+
+
+func _start_conversation() -> void:
+	questions = Game.pick_questions(resident.data)
+	index = 0
+	Game.mark_talked(resident.data["id"])
+	_show_question()
 
 
 func _header() -> void:
@@ -51,6 +66,7 @@ func _show_question() -> void:
 	for a in Game.answers_for(q):
 		var answer: Dictionary = a
 		content.add_child(UiKit.button(answer["text"], _on_answer.bind(answer)))
+	content.add_child(UiKit.button("End the conversation", _close))
 
 
 func _on_answer(answer: Dictionary) -> void:
@@ -66,6 +82,7 @@ func _on_answer(answer: Dictionary) -> void:
 	index += 1
 	if index < questions.size():
 		content.add_child(UiKit.button("Continue", _show_question))
+		content.add_child(UiKit.button("End the conversation", _close))
 	else:
 		content.add_child(UiKit.button("Ask them to join (%d%% chance)" % roundi(interest), _ask_to_join))
 		content.add_child(UiKit.button("Leave it for today", _close))
