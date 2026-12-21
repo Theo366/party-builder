@@ -30,6 +30,10 @@ static func make_theme() -> Theme:
 	return theme
 
 
+static func box(bg: Color, border: Color, border_width: int = 2, margin: int = 16) -> StyleBoxFlat:
+	return _box(bg, border, border_width, margin)
+
+
 static func _box(bg: Color, border: Color, border_width: int = 2, margin: int = 16) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
@@ -62,3 +66,19 @@ static func clear(container: Node) -> void:
 	for child in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
+
+
+static func card() -> PanelContainer:
+	## A separated box for one item in a list, such as one comrade.
+	var c := PanelContainer.new()
+	c.add_theme_stylebox_override("panel", _box(Color("#2b2825"), Color("#4a443d"), 2, 16))
+	return c
+
+
+static func card_column(parent: Node) -> VBoxContainer:
+	var c := card()
+	parent.add_child(c)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	c.add_child(v)
+	return v

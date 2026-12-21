@@ -16,6 +16,7 @@ var questions: Array = []
 var residents: Array = []
 var residents_by_id: Dictionary = {}
 var city_map: Dictionary = {}
+var lines: Dictionary = {}
 
 
 func _ready() -> void:
@@ -34,6 +35,7 @@ func load_all() -> void:
 	residents = _load("residents.json")
 	residents_by_id = _index(residents)
 	city_map = _load("map_cambridge.json")
+	lines = _load("refusal_lines.json")
 
 
 func name_of(table: Dictionary, id: String) -> String:
@@ -41,6 +43,11 @@ func name_of(table: Dictionary, id: String) -> String:
 	if table.has(id):
 		return table[id].get("name", id)
 	return id
+
+
+func random_line(kind: String) -> String:
+	var options: Array = lines.get(kind, ["..."])
+	return options[randi() % options.size()]
 
 
 func _load(file_name: String) -> Variant:

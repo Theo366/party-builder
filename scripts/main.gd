@@ -74,6 +74,8 @@ func _resident_near(point: Vector2) -> Node2D:
 	var best: Node2D = null
 	var best_distance := TAP_RADIUS
 	for r in residents:
+		if not r.can_be_tapped():
+			continue
 		var d: float = (r.position + Vector2(0, -12)).distance_to(point)
 		if d < best_distance:
 			best_distance = d
@@ -82,8 +84,37 @@ func _resident_near(point: Vector2) -> Node2D:
 
 
 func _on_arrived_at_resident(resident: Node2D) -> void:
-	if not hud.any_panel_open():
-		hud.conversation.open_for(resident)
+	if hud.any_panel_open():
+		return
+	var id: String = resident.data["id"]
+	if not Game.is_member(id):
+		var reason := Game.talk_block_reason(id)
+		if reason != "":
+			float_text(resident, Data.random_line(reason))
+			return
+		if Game.roll_refusal(id):
+			float_text(resident, Data.random_line("refuse"))
+			return
+	hud.conversation.open_for(resident)
+
+
+func float_text(over: Node2D, text: String) -> void:
+	## A short line that rises above someone and fades away.
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", Color("#f2ead8"))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(320, 0)
+	label.position = over.position + Vector2(-160, -96)
+	label.z_index = 10
+	add_child(label)
+	var tween := create_tween()
+	tween.tween_property(label, "position:y", label.position.y - 50.0, 1.8)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 1.8).set_delay(0.6)
+	tween.tween_callback(label.queue_free)
 
 
 func _start_picking_area() -> void:

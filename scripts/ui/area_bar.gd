@@ -15,14 +15,14 @@ func _init() -> void:
 	anchor_top = 0.0
 	anchor_bottom = 0.0
 	offset_top = 100
-	offset_bottom = 350
+	offset_bottom = 380
 
 
 func open_bar() -> void:
 	centre = null
 	district = {}
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Tap where to put up posters.", 28))
+	set_title("Tap where to put up posters")
 	_info = UiKit.label("Busy streets mean more people see them, but more get torn down.", 22, UiKit.QUIET)
 	content.add_child(_info)
 	var row := HBoxContainer.new()
@@ -30,10 +30,7 @@ func open_bar() -> void:
 	_confirm = UiKit.button("Poster here", _on_confirm)
 	_confirm.disabled = true
 	_confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var cancel := UiKit.button("Cancel", _on_cancel)
-	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_confirm)
-	row.add_child(cancel)
 	content.add_child(row)
 	open_panel()
 
@@ -54,6 +51,10 @@ func set_area(point: Vector2, in_district: Dictionary) -> void:
 func _on_confirm() -> void:
 	close_panel()
 	confirmed.emit(centre, district)
+
+
+func _on_close_pressed() -> void:
+	_on_cancel()
 
 
 func _on_cancel() -> void:

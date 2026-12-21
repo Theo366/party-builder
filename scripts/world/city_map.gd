@@ -40,6 +40,31 @@ func district_by_id(id: String) -> Dictionary:
 	return {}
 
 
+func door_of(landmark: Dictionary) -> Vector2:
+	## Every building's door sits in the middle of its bottom (south) wall.
+	var r := _rect(landmark["rect"])
+	return Vector2(r.position.x + r.size.x / 2.0, r.end.y)
+
+
+func doors_for(district: Dictionary) -> Array:
+	## Doors of the buildings in a district; the nearest building if it has none.
+	var area := _rect(district["rect"])
+	var out := []
+	for lm in map_data.get("landmarks", []):
+		if area.has_point(_rect(lm["rect"]).get_center()):
+			out.append(door_of(lm))
+	if out.is_empty():
+		var best := Vector2.ZERO
+		var best_d := INF
+		for lm in map_data.get("landmarks", []):
+			var d := _rect(lm["rect"]).get_center().distance_to(area.get_center())
+			if d < best_d:
+				best_d = d
+				best = door_of(lm)
+		out.append(best)
+	return out
+
+
 func random_point_in(district: Dictionary, rng: RandomNumberGenerator) -> Vector2:
 	var r := _rect(district["rect"]).grow(-40)
 	return Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
@@ -64,6 +89,10 @@ func _draw() -> void:
 		var r := _rect(lm["rect"])
 		draw_rect(r, Color("#5e5a52"))
 		draw_rect(r, Color("#2a2825"), false, 4.0)
+		var door := door_of(lm)
+		draw_rect(Rect2(door + Vector2(-14, -30), Vector2(28, 30)), Color("#c9a45c"))
+		draw_rect(Rect2(door + Vector2(-10, -26), Vector2(20, 26)), Color("#3b2414"))
+		draw_rect(Rect2(door + Vector2(-20, 0), Vector2(40, 6)), Color("#c9a45c"))
 		draw_string(font, r.position + Vector2(8, r.size.y / 2 + 8), lm["name"], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, 18, Color("#e8e0cf"))
 	for p in Game.posters_up:
 		var at := Vector2(p["x"], p["y"])

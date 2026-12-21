@@ -6,7 +6,8 @@ signal perk_chosen(perk_id: String)
 
 func open_choice() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Cambridge, October 2026", 34))
+	set_title("Cambridge, October 2026")
+	show_close_button(false)
 	content.add_child(UiKit.label("You are the only member of your party. Walk up to people, convince them, and build it from nothing.", 26))
 	content.add_child(UiKit.label("Choose a starting perk:", 26, UiKit.QUIET))
 	for p in Data.perks.values():

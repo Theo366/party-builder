@@ -7,14 +7,13 @@ signal new_run_requested
 
 func open_list() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Settings", 34))
+	set_title("Settings")
 	content.add_child(UiKit.label("Moving around", 26, UiKit.QUIET))
 	var mode_text := "Tap to walk (change to joystick)" if Game.control_mode == "tap" else "Joystick (change to tap to walk)"
 	content.add_child(UiKit.button(mode_text, _toggle_controls))
 	content.add_child(UiKit.label("Test speed: the clock runs %dx faster. For playtesting only." % roundi(Game.current_speed()), 26, UiKit.QUIET))
 	content.add_child(UiKit.button("Change test speed", _cycle_speed))
 	content.add_child(UiKit.button("Start a new run", _confirm_new_run))
-	content.add_child(UiKit.button("Close", close_panel))
 	open_panel()
 
 
@@ -32,7 +31,8 @@ func _cycle_speed() -> void:
 
 func _confirm_new_run() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Start a new run? Your current party will be lost.", 30))
+	set_title("Start a new run?")
+	content.add_child(UiKit.label("Your current party will be lost.", 28))
 	content.add_child(UiKit.button("Yes, start again", _new_run))
 	content.add_child(UiKit.button("No, go back", open_list))
 

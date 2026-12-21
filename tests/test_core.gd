@@ -41,10 +41,17 @@ func _initialize() -> void:
 		for a in Game.answers_for(q):
 			check(not a.has("requires_book") or Game.has_read(a["requires_book"]), "no locked answers before reading")
 
+	var refuse_start: float = Game.refusal_chance()
+	Game.start_cooldown(r["id"])
+	check(Game.talk_block_reason(r["id"]) == "cooldown", "turned-down resident on cooldown")
+	Game.advance_minutes(25 * 60)
+	check(Game.talk_block_reason(r["id"]) == "", "cooldown over after a day")
+
 	var before: int = Game.player["stats"]["charisma"]
 	var minutes: float = Game.game_minutes
 	Game.read_book(Data.books_by_id["manifesto"])
 	check(Game.has_read("manifesto"), "manifesto read")
+	check(Game.refusal_chance() < refuse_start, "more charisma, fewer refusals (%.2f -> %.2f)" % [refuse_start, Game.refusal_chance()])
 	check(Game.player["stats"]["charisma"] == before + 1, "charisma +1")
 	check(absf(Game.game_minutes - minutes - 360.0) < 0.01, "reading took 6 hours")
 	check(not Game.can_read(Data.books_by_id["transitional"]), "transitional locked until State and Revolution")

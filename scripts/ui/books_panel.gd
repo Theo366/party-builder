@@ -5,7 +5,7 @@ extends "res://scripts/ui/panel_base.gd"
 
 func open_list() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Books", 34))
+	set_title("Books")
 	content.add_child(UiKit.label("Reading takes time but makes you a better organiser. New arguments unlock in conversations.", 22, UiKit.QUIET))
 	for b in Data.books:
 		var book: Dictionary = b
@@ -25,7 +25,6 @@ func open_list() -> void:
 			var locked := UiKit.button("First read: " + ", ".join(needs), func(): pass)
 			locked.disabled = true
 			content.add_child(locked)
-	content.add_child(UiKit.button("Close", close_panel))
 	open_panel()
 
 
@@ -36,9 +35,8 @@ func _read(book: Dictionary) -> void:
 
 func _show_summary(book: Dictionary) -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label(book["title"], 32))
+	set_title(book["title"])
 	content.add_child(UiKit.label(book["author"], 22, UiKit.QUIET))
 	for line in book.get("summary", []):
 		content.add_child(UiKit.label("• " + line, 26))
 	content.add_child(UiKit.button("Back to books", open_list))
-	content.add_child(UiKit.button("Close", close_panel))

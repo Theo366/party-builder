@@ -18,6 +18,7 @@ var party: PanelContainer
 var settings: PanelContainer
 var start: PanelContainer
 var organise: PanelContainer
+var you: PanelContainer
 var area_bar: PanelContainer
 
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	add_child(root)
 	_build_top_bar()
 	_build_menu_buttons()
+	_build_corner_buttons()
 	_build_notice()
 	joystick = preload("res://scripts/ui/joystick.gd").new()
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -40,6 +42,7 @@ func _ready() -> void:
 	settings = _add_panel("res://scripts/ui/settings_panel.gd")
 	start = _add_panel("res://scripts/ui/start_panel.gd")
 	organise = _add_panel("res://scripts/ui/organise_panel.gd")
+	you = _add_panel("res://scripts/ui/player_panel.gd")
 	area_bar = _add_panel("res://scripts/ui/area_bar.gd")
 	settings.controls_changed.connect(refresh_controls)
 	Game.time_changed.connect(_refresh)
@@ -51,7 +54,7 @@ func _ready() -> void:
 
 
 func any_panel_open() -> bool:
-	for p in [conversation, books, party, settings, start, organise]:
+	for p in [conversation, books, party, settings, start, organise, you]:
 		if p.is_open():
 			return true
 	return false
@@ -106,11 +109,29 @@ func _build_menu_buttons() -> void:
 	column.offset_bottom = -16
 	column.add_theme_constant_override("separation", 12)
 	root.add_child(column)
-	for entry in [["Organise", func(): organise.open_list()], ["Party", func(): party.open_list()], ["Books", func(): books.open_list()], ["Settings", func(): settings.open_list()]]:
+	for entry in [["Organise", func(): organise.open_list()], ["Books", func(): books.open_list()], ["Settings", func(): settings.open_list()]]:
 		var b := UiKit.button(entry[0], entry[1])
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2(190, 88)
 		column.add_child(b)
+
+
+func _build_corner_buttons() -> void:
+	## "You" top left, "Party" top right, just under the top bar.
+	var you_button := UiKit.button("You", func(): you.open_page())
+	you_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	you_button.custom_minimum_size = Vector2(150, 80)
+	you_button.position = Vector2(16, 96)
+	root.add_child(you_button)
+	var party_button := UiKit.button("Party", func(): party.open_list())
+	party_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	party_button.custom_minimum_size = Vector2(150, 80)
+	party_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	party_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	party_button.offset_right = -16
+	party_button.offset_left = -166
+	party_button.offset_top = 96
+	root.add_child(party_button)
 
 
 func _build_notice() -> void:

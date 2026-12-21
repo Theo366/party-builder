@@ -44,6 +44,8 @@ func _process(delta: float) -> void:
 	if joystick_vector.length() > 0.1:
 		stop()
 		move = joystick_vector
+	elif target_resident != null and not target_resident.can_be_tapped():
+		stop()
 	elif target_resident != null:
 		var to := target_resident.position - position
 		if to.length() <= talk_distance:

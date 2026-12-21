@@ -1,0 +1,7 @@
+{
+  "_about": "Short lines residents say when they won't talk. Shown floating above them.",
+  "refuse": ["Not today, sorry.", "Sorry, I'm busy.", "I'm late for something.", "No thanks.", "Maybe another time.", "Can't stop, sorry!", "I'm on my lunch break."],
+  "cooldown": ["I said no yesterday...", "Ask me another time.", "Still thinking about it."],
+  "talked_today": ["We've already talked today.", "See you tomorrow!"],
+  "refused_recently": ["I said I'm busy!", "Still busy, sorry."]
+}

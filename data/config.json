@@ -57,5 +57,26 @@
     "topic_match_multiplier": 2.0,
     "off_topic_multiplier": 0.5,
     "max_daily_boost": 6
+  },
+  "refusal": {
+    "_about": "Chance a resident won't stop to talk: base minus per_charisma times your charisma, kept between min and max.",
+    "base": 0.4,
+    "per_charisma": 0.08,
+    "min": 0.05,
+    "max": 0.6,
+    "retry_after_hours": 3
+  },
+  "failed_ask_cooldown_hours": 24,
+  "indoors": {
+    "_about": "Residents go into buildings through their doors and come back out. Times in real seconds.",
+    "start_inside_share": 0.4,
+    "outside_seconds": [
+      20,
+      60
+    ],
+    "inside_seconds": [
+      15,
+      45
+    ]
   }
 }

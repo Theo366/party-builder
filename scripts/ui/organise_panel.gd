@@ -7,7 +7,7 @@ signal pick_area_requested
 
 func open_list() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Organise", 34))
+	set_title("Organise")
 	var cfg := Game.poster_cfg()
 	content.add_child(UiKit.label("£%d in the treasury · %d posters in stock (room for %d) · %d posters up in the city" % [roundi(Game.money), Game.posters_in_stock(), Game.storage_capacity(), Game.posters_up.size()], 22, UiKit.QUIET))
 
@@ -30,13 +30,13 @@ func open_list() -> void:
 		var when := "It's dark, so the police are unlikely to see you." if Game.is_night() else "It's daytime: the police may fine you £%d. Postering after dark is safer." % int(cfg["police_fine"])
 		content.add_child(UiKit.label(when, 22, UiKit.QUIET))
 		content.add_child(UiKit.button("Go postering: pick an area on the map", _pick_area))
-	content.add_child(UiKit.button("Close", close_panel))
 	open_panel()
 
 
 func _choose_book() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Which book will the group discuss?", 30))
+	set_title("Reading group")
+	content.add_child(UiKit.label("Which book will the group discuss?", 28))
 	content.add_child(UiKit.label("Comrades who haven't studied it gain its stats.", 22, UiKit.QUIET))
 	for b in Data.books:
 		if Game.has_read(b["id"]):
@@ -50,7 +50,7 @@ func _choose_book() -> void:
 func _hold_group(book: Dictionary) -> void:
 	var learned: Array = Game.run_reading_group(book)
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Reading group: " + book["title"], 30))
+	set_title("Reading group: " + book["title"])
 	if learned.is_empty():
 		content.add_child(UiKit.label("Everyone had already studied this book. Try another one next time.", 24, UiKit.QUIET))
 	else:
@@ -60,7 +60,8 @@ func _hold_group(book: Dictionary) -> void:
 
 func _choose_designer() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Who designs it?", 30))
+	set_title("Design a poster")
+	content.add_child(UiKit.label("Who designs it?", 28))
 	for d in Game.designers():
 		var designer: Dictionary = d
 		content.add_child(UiKit.button(designer["name"], _choose_topic.bind(designer)))
@@ -69,7 +70,8 @@ func _choose_designer() -> void:
 
 func _choose_topic(designer: Dictionary) -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("What is the poster about?", 30))
+	set_title("Design a poster")
+	content.add_child(UiKit.label("What is the poster about?", 28))
 	content.add_child(UiKit.label("People respond much more to posters on topics they care about.", 22, UiKit.QUIET))
 	for t in Data.topics.values():
 		var topic: Dictionary = t
@@ -88,7 +90,8 @@ func _design(designer: Dictionary, topic_id: String) -> void:
 
 func _choose_print() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Print which design?", 30))
+	set_title("Print posters")
+	content.add_child(UiKit.label("Print which design?", 28))
 	for d in Game.designs:
 		var design: Dictionary = d
 		content.add_child(UiKit.label("%s · quality %.1f · %d in stock" % [Data.name_of(Data.topics, design["topic"]), design["quality"], design["stock"]], 24))

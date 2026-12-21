@@ -57,7 +57,7 @@ func reset_state(starting_perk: String) -> void:
 	resident_state = {}
 	for r in Data.residents:
 		resident_state[r["id"]] = {"interest": float(r["interest"]), "member": false, "last_talk_day": -1,
-			"stats": r["stats"].duplicate(), "books_read": []}
+			"cooldown_until": -1.0, "refused_until": -1.0, "stats": r["stats"].duplicate(), "books_read": []}
 	designs = []
 	posters_up = []
 	last_reading_group_day = -1
@@ -210,7 +210,38 @@ func _finish_book(book: Dictionary) -> void:
 # ---------------------------------------------------------------- conversations
 
 func can_talk_today(resident_id: String) -> bool:
-	return resident_state[resident_id]["last_talk_day"] != day_number()
+	return talk_block_reason(resident_id) == ""
+
+
+func talk_block_reason(resident_id: String) -> String:
+	## Why a resident won't talk right now, as a key into refusal_lines.json; "" if they will.
+	var st: Dictionary = resident_state[resident_id]
+	if float(st.get("cooldown_until", -1.0)) > game_minutes:
+		return "cooldown"
+	if float(st.get("refused_until", -1.0)) > game_minutes:
+		return "refused_recently"
+	if st["last_talk_day"] == day_number():
+		return "talked_today"
+	return ""
+
+
+func refusal_chance() -> float:
+	var c: Dictionary = Data.config["refusal"]
+	var chance := float(c["base"]) - float(c["per_charisma"]) * int(player["stats"]["charisma"])
+	return clampf(chance, float(c["min"]), float(c["max"]))
+
+
+func roll_refusal(resident_id: String) -> bool:
+	## Some people just won't stop. More charisma, fewer refusals.
+	if _rng.randf() < refusal_chance():
+		resident_state[resident_id]["refused_until"] = game_minutes + float(Data.config["refusal"]["retry_after_hours"]) * 60.0
+		return true
+	return false
+
+
+func start_cooldown(resident_id: String) -> void:
+	## After turning down an invitation, a resident won't be asked again for a day.
+	resident_state[resident_id]["cooldown_until"] = game_minutes + float(Data.config.get("failed_ask_cooldown_hours", 24)) * 60.0
 
 
 func mark_talked(resident_id: String) -> void:
