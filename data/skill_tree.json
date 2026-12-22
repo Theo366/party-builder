@@ -1,80 +1,1009 @@
-[
+{
+ "_about": "The skill tree. Learn a node next to one you have. Points come from recruits (1 each). Nodes further from the start also cost money. Made by tools/make_skill_tree.py.",
+ "points_by_kind": {
+  "start": 0,
+  "small": 1,
+  "notable": 2,
+  "keystone": 3
+ },
+ "money_by_depth": [
+  0,
+  0,
+  0,
+  25,
+  50,
+  100,
+  150,
+  250,
+  400,
+  600,
+  800,
+  1000,
+  1200
+ ],
+ "nodes": [
   {
-    "id": "listener",
-    "name": "Good listener",
-    "tier": 1,
-    "requires": [],
-    "description": "Perfect answers move people 3% further.",
-    "effects": {
-      "impact_bonus": 3
-    }
+   "id": "start",
+   "name": "Party founder",
+   "kind": "start",
+   "branch": "",
+   "x": 0,
+   "y": 0,
+   "colour": "#f2ead8",
+   "effects": {},
+   "description": "Where you start.",
+   "links": [
+    "agitator_1",
+    "propagandist_1",
+    "organiser_1",
+    "strategist_1"
+   ]
   },
   {
-    "id": "approachable",
-    "name": "Approachable",
-    "tier": 1,
-    "requires": [],
-    "description": "5% fewer people refuse to talk.",
-    "effects": {
-      "refusal_bonus": -0.05
-    }
+   "id": "agitator_1",
+   "name": "Sharper arguments",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": 0,
+   "y": -120,
+   "colour": "#e0574c",
+   "effects": {
+    "impact_pct": 3
+   },
+   "description": "+3% how far good answers move people.",
+   "links": [
+    "agitator_2"
+   ]
   },
   {
-    "id": "bookworm",
-    "name": "Bookworm",
-    "tier": 1,
-    "requires": [],
-    "description": "Read 25% faster.",
-    "effects": {
-      "reading_speed": 1.25
-    }
+   "id": "agitator_2",
+   "name": "Warm smile",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": 0,
+   "y": -240,
+   "colour": "#e0574c",
+   "effects": {
+    "refusal_bonus": -0.02
+   },
+   "description": "2% fewer people refuse to talk.",
+   "links": [
+    "agitator_3",
+    "agitator_a1"
+   ]
   },
   {
-    "id": "persuasive",
-    "name": "Persuasive",
-    "tier": 2,
-    "requires": [
-      "listener"
-    ],
-    "description": "One extra question in every conversation.",
-    "effects": {
-      "extra_questions": 1
-    }
+   "id": "agitator_3",
+   "name": "Active listening",
+   "kind": "notable",
+   "branch": "Agitator",
+   "x": 0,
+   "y": -360,
+   "colour": "#e0574c",
+   "effects": {
+    "extra_questions": 1
+   },
+   "description": "+1 question in every conversation.",
+   "links": [
+    "agitator_4"
+   ]
   },
   {
-    "id": "night_owl",
-    "name": "Night owl",
-    "tier": 2,
-    "requires": [
-      "approachable"
-    ],
-    "description": "The police are 30% less likely to catch you postering.",
-    "effects": {
-      "police_multiplier": 0.7
-    }
+   "id": "agitator_4",
+   "name": "Good timing",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": 0,
+   "y": -480,
+   "colour": "#e0574c",
+   "effects": {
+    "ask_bonus": 2
+   },
+   "description": "+2% chance when you ask someone to join.",
+   "links": [
+    "agitator_5",
+    "agitator_b1"
+   ]
   },
   {
-    "id": "organiser",
-    "name": "Natural organiser",
-    "tier": 2,
-    "requires": [
-      "bookworm"
-    ],
-    "description": "Everyone carries 3 more posters when postering.",
-    "effects": {
-      "posters_per_person_bonus": 3
-    }
+   "id": "agitator_5",
+   "name": "Common ground",
+   "kind": "notable",
+   "branch": "Agitator",
+   "x": 0,
+   "y": -600,
+   "colour": "#e0574c",
+   "effects": {
+    "impact_pct": 10,
+    "ask_bonus": 3
+   },
+   "description": "+10% how far good answers move people. +3% chance when you ask someone to join.",
+   "links": [
+    "agitator_6"
+   ]
   },
   {
-    "id": "orator",
-    "name": "Orator",
-    "tier": 3,
-    "requires": [
-      "persuasive"
-    ],
-    "description": "Perfect answers move people a further 5%.",
-    "effects": {
-      "impact_bonus": 5
-    }
+   "id": "agitator_6",
+   "name": "Composure",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": 0,
+   "y": -720,
+   "colour": "#e0574c",
+   "effects": {
+    "bad_answer_pct": -4
+   },
+   "description": "Bad answers hurt 4% less.",
+   "links": [
+    "agitator_7",
+    "bridge_0_0"
+   ]
+  },
+  {
+   "id": "agitator_7",
+   "name": "Street speeches",
+   "kind": "keystone",
+   "branch": "Agitator",
+   "x": 0,
+   "y": -840,
+   "colour": "#e0574c",
+   "effects": {
+    "unlock_speech": 1,
+    "support_pct": 5
+   },
+   "description": "Unlocks street speeches (Organise). +5% support gained.",
+   "links": []
+  },
+  {
+   "id": "agitator_a1",
+   "name": "Sharper arguments",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": 120,
+   "y": -240,
+   "colour": "#e0574c",
+   "effects": {
+    "impact_pct": 3
+   },
+   "description": "+3% how far good answers move people.",
+   "links": [
+    "agitator_a2"
+   ]
+  },
+  {
+   "id": "agitator_a2",
+   "name": "Warm smile",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": 240,
+   "y": -240,
+   "colour": "#e0574c",
+   "effects": {
+    "refusal_bonus": -0.02
+   },
+   "description": "2% fewer people refuse to talk.",
+   "links": [
+    "agitator_a3"
+   ]
+  },
+  {
+   "id": "agitator_a3",
+   "name": "Thick skin",
+   "kind": "notable",
+   "branch": "Agitator",
+   "x": 360,
+   "y": -240,
+   "colour": "#e0574c",
+   "effects": {
+    "bad_answer_pct": -20,
+    "refusal_bonus": -0.05
+   },
+   "description": "Bad answers hurt 20% less. 5% fewer people refuse to talk.",
+   "links": []
+  },
+  {
+   "id": "agitator_b1",
+   "name": "Good timing",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": -120,
+   "y": -480,
+   "colour": "#e0574c",
+   "effects": {
+    "ask_bonus": 2
+   },
+   "description": "+2% chance when you ask someone to join.",
+   "links": [
+    "agitator_b2"
+   ]
+  },
+  {
+   "id": "agitator_b2",
+   "name": "Composure",
+   "kind": "small",
+   "branch": "Agitator",
+   "x": -240,
+   "y": -480,
+   "colour": "#e0574c",
+   "effects": {
+    "bad_answer_pct": -4
+   },
+   "description": "Bad answers hurt 4% less.",
+   "links": [
+    "agitator_b3"
+   ]
+  },
+  {
+   "id": "agitator_b3",
+   "name": "Firebrand",
+   "kind": "keystone",
+   "branch": "Agitator",
+   "x": -360,
+   "y": -480,
+   "colour": "#e0574c",
+   "effects": {
+    "impact_pct": 25,
+    "refusal_bonus": 0.08
+   },
+   "description": "+25% how far good answers move people. 8% more people refuse to talk.",
+   "links": []
+  },
+  {
+   "id": "propagandist_1",
+   "name": "Catchy slogans",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 120,
+   "y": 0,
+   "colour": "#e0b84c",
+   "effects": {
+    "poster_interest_pct": 4
+   },
+   "description": "+4% interest from posters.",
+   "links": [
+    "propagandist_2"
+   ]
+  },
+  {
+   "id": "propagandist_2",
+   "name": "Good spots",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 240,
+   "y": 0,
+   "colour": "#e0b84c",
+   "effects": {
+    "tear_pct": -3
+   },
+   "description": "3% fewer posters torn down.",
+   "links": [
+    "propagandist_3",
+    "propagandist_a1"
+   ]
+  },
+  {
+   "id": "propagandist_3",
+   "name": "Bold design",
+   "kind": "notable",
+   "branch": "Propagandist",
+   "x": 360,
+   "y": 0,
+   "colour": "#e0b84c",
+   "effects": {
+    "poster_quality": 0.5
+   },
+   "description": "+0.5 poster quality.",
+   "links": [
+    "propagandist_4"
+   ]
+  },
+  {
+   "id": "propagandist_4",
+   "name": "Cheap paper",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 480,
+   "y": 0,
+   "colour": "#e0b84c",
+   "effects": {
+    "print_pct": -3
+   },
+   "description": "Printing 3% cheaper.",
+   "links": [
+    "propagandist_5",
+    "propagandist_b1"
+   ]
+  },
+  {
+   "id": "propagandist_5",
+   "name": "Wheatpaste recipe",
+   "kind": "notable",
+   "branch": "Propagandist",
+   "x": 600,
+   "y": 0,
+   "colour": "#e0b84c",
+   "effects": {
+    "tear_pct": -15
+   },
+   "description": "15% fewer posters torn down.",
+   "links": [
+    "propagandist_6"
+   ]
+  },
+  {
+   "id": "propagandist_6",
+   "name": "Steady hand",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 720,
+   "y": 0,
+   "colour": "#e0b84c",
+   "effects": {
+    "poster_quality": 0.1
+   },
+   "description": "+0.1 poster quality.",
+   "links": [
+    "propagandist_7",
+    "bridge_1_0"
+   ]
+  },
+  {
+   "id": "propagandist_7",
+   "name": "Flyering",
+   "kind": "keystone",
+   "branch": "Propagandist",
+   "x": 840,
+   "y": 0,
+   "colour": "#e0b84c",
+   "effects": {
+    "unlock_flyering": 1,
+    "poster_interest_pct": 5
+   },
+   "description": "Unlocks flyering (Organise). +5% interest from posters.",
+   "links": []
+  },
+  {
+   "id": "propagandist_a1",
+   "name": "Catchy slogans",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 240,
+   "y": 120,
+   "colour": "#e0b84c",
+   "effects": {
+    "poster_interest_pct": 4
+   },
+   "description": "+4% interest from posters.",
+   "links": [
+    "propagandist_a2"
+   ]
+  },
+  {
+   "id": "propagandist_a2",
+   "name": "Good spots",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 240,
+   "y": 240,
+   "colour": "#e0b84c",
+   "effects": {
+    "tear_pct": -3
+   },
+   "description": "3% fewer posters torn down.",
+   "links": [
+    "propagandist_a3"
+   ]
+  },
+  {
+   "id": "propagandist_a3",
+   "name": "Bulk printing",
+   "kind": "notable",
+   "branch": "Propagandist",
+   "x": 240,
+   "y": 360,
+   "colour": "#e0b84c",
+   "effects": {
+    "print_pct": -15,
+    "posters_per_person_bonus": 3
+   },
+   "description": "Printing 15% cheaper. Each person carries 3 more posters.",
+   "links": []
+  },
+  {
+   "id": "propagandist_b1",
+   "name": "Cheap paper",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 480,
+   "y": -120,
+   "colour": "#e0b84c",
+   "effects": {
+    "print_pct": -3
+   },
+   "description": "Printing 3% cheaper.",
+   "links": [
+    "propagandist_b2"
+   ]
+  },
+  {
+   "id": "propagandist_b2",
+   "name": "Steady hand",
+   "kind": "small",
+   "branch": "Propagandist",
+   "x": 480,
+   "y": -240,
+   "colour": "#e0b84c",
+   "effects": {
+    "poster_quality": 0.1
+   },
+   "description": "+0.1 poster quality.",
+   "links": [
+    "propagandist_b3"
+   ]
+  },
+  {
+   "id": "propagandist_b3",
+   "name": "Social media",
+   "kind": "keystone",
+   "branch": "Propagandist",
+   "x": 480,
+   "y": -360,
+   "colour": "#e0b84c",
+   "effects": {
+    "unlock_social_media": 1
+   },
+   "description": "Unlocks social media: support grows a little everywhere each day.",
+   "links": []
+  },
+  {
+   "id": "organiser_1",
+   "name": "Delegation",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": 0,
+   "y": 120,
+   "colour": "#7ac46a",
+   "effects": {
+    "job_pct": 3
+   },
+   "description": "+3% from comrades' daily jobs.",
+   "links": [
+    "organiser_2"
+   ]
+  },
+  {
+   "id": "organiser_2",
+   "name": "Check-ins",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": 0,
+   "y": 240,
+   "colour": "#7ac46a",
+   "effects": {
+    "drift_pct": -4
+   },
+   "description": "Commitment fades 4% slower.",
+   "links": [
+    "organiser_3",
+    "organiser_a1"
+   ]
+  },
+  {
+   "id": "organiser_3",
+   "name": "Rota",
+   "kind": "notable",
+   "branch": "Organiser",
+   "x": 0,
+   "y": 360,
+   "colour": "#7ac46a",
+   "effects": {
+    "job_pct": 12
+   },
+   "description": "+12% from comrades' daily jobs.",
+   "links": [
+    "organiser_4"
+   ]
+  },
+  {
+   "id": "organiser_4",
+   "name": "Dues reminders",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": 0,
+   "y": 480,
+   "colour": "#7ac46a",
+   "effects": {
+    "fee_pct": 2
+   },
+   "description": "+2% membership fees.",
+   "links": [
+    "organiser_5",
+    "organiser_b1"
+   ]
+  },
+  {
+   "id": "organiser_5",
+   "name": "Study circles",
+   "kind": "notable",
+   "branch": "Organiser",
+   "x": 0,
+   "y": 600,
+   "colour": "#7ac46a",
+   "effects": {
+    "reading_commitment_bonus": 3,
+    "reading_pct": 15
+   },
+   "description": "+3 commitment from each reading group. Read 15% faster.",
+   "links": [
+    "organiser_6"
+   ]
+  },
+  {
+   "id": "organiser_6",
+   "name": "Speed reading",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": 0,
+   "y": 720,
+   "colour": "#7ac46a",
+   "effects": {
+    "reading_pct": 4
+   },
+   "description": "Read 4% faster.",
+   "links": [
+    "organiser_7",
+    "bridge_2_0"
+   ]
+  },
+  {
+   "id": "organiser_7",
+   "name": "Night crew",
+   "kind": "keystone",
+   "branch": "Organiser",
+   "x": 0,
+   "y": 840,
+   "colour": "#7ac46a",
+   "effects": {
+    "unlock_night_crew": 1,
+    "police_pct": -20
+   },
+   "description": "Unlocks the night crew: your postering crew puts posters up by itself each night. 20% less chance of a police fine.",
+   "links": []
+  },
+  {
+   "id": "organiser_a1",
+   "name": "Delegation",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": -120,
+   "y": 240,
+   "colour": "#7ac46a",
+   "effects": {
+    "job_pct": 3
+   },
+   "description": "+3% from comrades' daily jobs.",
+   "links": [
+    "organiser_a2"
+   ]
+  },
+  {
+   "id": "organiser_a2",
+   "name": "Check-ins",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": -240,
+   "y": 240,
+   "colour": "#7ac46a",
+   "effects": {
+    "drift_pct": -4
+   },
+   "description": "Commitment fades 4% slower.",
+   "links": [
+    "organiser_a3"
+   ]
+  },
+  {
+   "id": "organiser_a3",
+   "name": "Dues collector",
+   "kind": "notable",
+   "branch": "Organiser",
+   "x": -360,
+   "y": 240,
+   "colour": "#7ac46a",
+   "effects": {
+    "fee_pct": 10
+   },
+   "description": "+10% membership fees.",
+   "links": []
+  },
+  {
+   "id": "organiser_b1",
+   "name": "Dues reminders",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": 120,
+   "y": 480,
+   "colour": "#7ac46a",
+   "effects": {
+    "fee_pct": 2
+   },
+   "description": "+2% membership fees.",
+   "links": [
+    "organiser_b2"
+   ]
+  },
+  {
+   "id": "organiser_b2",
+   "name": "Speed reading",
+   "kind": "small",
+   "branch": "Organiser",
+   "x": 240,
+   "y": 480,
+   "colour": "#7ac46a",
+   "effects": {
+    "reading_pct": 4
+   },
+   "description": "Read 4% faster.",
+   "links": [
+    "organiser_b3"
+   ]
+  },
+  {
+   "id": "organiser_b3",
+   "name": "Fundraisers",
+   "kind": "keystone",
+   "branch": "Organiser",
+   "x": 360,
+   "y": 480,
+   "colour": "#7ac46a",
+   "effects": {
+    "unlock_fundraiser": 1
+   },
+   "description": "Unlocks fundraisers (Organise), once a week.",
+   "links": []
+  },
+  {
+   "id": "strategist_1",
+   "name": "Persistence",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -120,
+   "y": 0,
+   "colour": "#6a9be0",
+   "effects": {
+    "pressure_pct": 3
+   },
+   "description": "+3% campaign pressure.",
+   "links": [
+    "strategist_2"
+   ]
+  },
+  {
+   "id": "strategist_2",
+   "name": "Follow-ups",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -240,
+   "y": 0,
+   "colour": "#6a9be0",
+   "effects": {
+    "decay_pct": -4
+   },
+   "description": "Support fades 4% slower.",
+   "links": [
+    "strategist_3",
+    "strategist_a1"
+   ]
+  },
+  {
+   "id": "strategist_3",
+   "name": "Coalition building",
+   "kind": "notable",
+   "branch": "Strategist",
+   "x": -360,
+   "y": 0,
+   "colour": "#6a9be0",
+   "effects": {
+    "rival_pct": -10
+   },
+   "description": "Rival groups 10% slower.",
+   "links": [
+    "strategist_4"
+   ]
+  },
+  {
+   "id": "strategist_4",
+   "name": "Collection tin",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -480,
+   "y": 0,
+   "colour": "#6a9be0",
+   "effects": {
+    "donation_pct": 4
+   },
+   "description": "+4% donations from supporters.",
+   "links": [
+    "strategist_5",
+    "strategist_b1"
+   ]
+  },
+  {
+   "id": "strategist_5",
+   "name": "Local press",
+   "kind": "notable",
+   "branch": "Strategist",
+   "x": -600,
+   "y": 0,
+   "colour": "#6a9be0",
+   "effects": {
+    "support_pct": 10
+   },
+   "description": "+10% support gained.",
+   "links": [
+    "strategist_6"
+   ]
+  },
+  {
+   "id": "strategist_6",
+   "name": "Visibility",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -720,
+   "y": 0,
+   "colour": "#6a9be0",
+   "effects": {
+    "support_pct": 2
+   },
+   "description": "+2% support gained.",
+   "links": [
+    "strategist_7",
+    "bridge_3_0"
+   ]
+  },
+  {
+   "id": "strategist_7",
+   "name": "Door knocking",
+   "kind": "keystone",
+   "branch": "Strategist",
+   "x": -840,
+   "y": 0,
+   "colour": "#6a9be0",
+   "effects": {
+    "unlock_canvass": 1,
+    "contact_pct": 10
+   },
+   "description": "Unlocks door knocking (Organise). +10% new people turning up.",
+   "links": []
+  },
+  {
+   "id": "strategist_a1",
+   "name": "Persistence",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -240,
+   "y": -120,
+   "colour": "#6a9be0",
+   "effects": {
+    "pressure_pct": 3
+   },
+   "description": "+3% campaign pressure.",
+   "links": [
+    "strategist_a2"
+   ]
+  },
+  {
+   "id": "strategist_a2",
+   "name": "Follow-ups",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -240,
+   "y": -240,
+   "colour": "#6a9be0",
+   "effects": {
+    "decay_pct": -4
+   },
+   "description": "Support fades 4% slower.",
+   "links": [
+    "strategist_a3"
+   ]
+  },
+  {
+   "id": "strategist_a3",
+   "name": "Grassroots donors",
+   "kind": "notable",
+   "branch": "Strategist",
+   "x": -240,
+   "y": -360,
+   "colour": "#6a9be0",
+   "effects": {
+    "donation_pct": 20
+   },
+   "description": "+20% donations from supporters.",
+   "links": []
+  },
+  {
+   "id": "strategist_b1",
+   "name": "Collection tin",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -480,
+   "y": 120,
+   "colour": "#6a9be0",
+   "effects": {
+    "donation_pct": 4
+   },
+   "description": "+4% donations from supporters.",
+   "links": [
+    "strategist_b2"
+   ]
+  },
+  {
+   "id": "strategist_b2",
+   "name": "Visibility",
+   "kind": "small",
+   "branch": "Strategist",
+   "x": -480,
+   "y": 240,
+   "colour": "#6a9be0",
+   "effects": {
+    "support_pct": 2
+   },
+   "description": "+2% support gained.",
+   "links": [
+    "strategist_b3"
+   ]
+  },
+  {
+   "id": "strategist_b3",
+   "name": "Old allies",
+   "kind": "keystone",
+   "branch": "Strategist",
+   "x": -480,
+   "y": 360,
+   "colour": "#6a9be0",
+   "effects": {
+    "unlock_allies": 1,
+    "pressure_pct": 5
+   },
+   "description": "Unlocks calling in allies once per campaign. +5% campaign pressure.",
+   "links": []
+  },
+  {
+   "id": "bridge_0_0",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": 360,
+   "y": -624,
+   "colour": "#b9b0a0",
+   "effects": {
+    "impact_pct": 2,
+    "poster_interest_pct": 2
+   },
+   "description": "+2% how far good answers move people. +2% interest from posters.",
+   "links": [
+    "bridge_0_1"
+   ]
+  },
+  {
+   "id": "bridge_0_1",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": 624,
+   "y": -360,
+   "colour": "#b9b0a0",
+   "effects": {
+    "ask_bonus": 1,
+    "print_pct": -2
+   },
+   "description": "+1% chance when you ask someone to join. Printing 2% cheaper.",
+   "links": [
+    "propagandist_6"
+   ]
+  },
+  {
+   "id": "bridge_1_0",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": 624,
+   "y": 360,
+   "colour": "#b9b0a0",
+   "effects": {
+    "poster_quality": 0.1,
+    "job_pct": 2
+   },
+   "description": "+0.1 poster quality. +2% from comrades' daily jobs.",
+   "links": [
+    "bridge_1_1"
+   ]
+  },
+  {
+   "id": "bridge_1_1",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": 360,
+   "y": 624,
+   "colour": "#b9b0a0",
+   "effects": {
+    "tear_pct": -2,
+    "drift_pct": -2
+   },
+   "description": "2% fewer posters torn down. Commitment fades 2% slower.",
+   "links": [
+    "organiser_6"
+   ]
+  },
+  {
+   "id": "bridge_2_0",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": -360,
+   "y": 624,
+   "colour": "#b9b0a0",
+   "effects": {
+    "job_pct": 2,
+    "pressure_pct": 2
+   },
+   "description": "+2% from comrades' daily jobs. +2% campaign pressure.",
+   "links": [
+    "bridge_2_1"
+   ]
+  },
+  {
+   "id": "bridge_2_1",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": -624,
+   "y": 360,
+   "colour": "#b9b0a0",
+   "effects": {
+    "fee_pct": 2,
+    "donation_pct": 2
+   },
+   "description": "+2% membership fees. +2% donations from supporters.",
+   "links": [
+    "strategist_6"
+   ]
+  },
+  {
+   "id": "bridge_3_0",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": -624,
+   "y": -360,
+   "colour": "#b9b0a0",
+   "effects": {
+    "support_pct": 2,
+    "impact_pct": 2
+   },
+   "description": "+2% support gained. +2% how far good answers move people.",
+   "links": [
+    "bridge_3_1"
+   ]
+  },
+  {
+   "id": "bridge_3_1",
+   "name": "Crossroads",
+   "kind": "small",
+   "branch": "Bridge",
+   "x": -360,
+   "y": -624,
+   "colour": "#b9b0a0",
+   "effects": {
+    "decay_pct": -2,
+    "refusal_bonus": -0.01
+   },
+   "description": "Support fades 2% slower. 1% fewer people refuse to talk.",
+   "links": [
+    "agitator_6"
+   ]
   }
-]
+ ]
+}

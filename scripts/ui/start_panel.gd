@@ -9,10 +9,8 @@ func open_choice() -> void:
 	set_title("Cambridge, October 2026")
 	show_close_button(false)
 	content.add_child(UiKit.label("You are the only member of your party. Walk up to people, convince them, and build it from nothing.", 26))
-	content.add_child(UiKit.label("Choose a starting perk:", 26, UiKit.QUIET))
-	for p in Data.perks.values():
-		if p.get("kind", "") != "starting":
-			continue
+	content.add_child(UiKit.label("Choose a starting perk. You get a different three each run.", 26, UiKit.QUIET))
+	for p in Game.starting_options():
 		var perk: Dictionary = p
 		content.add_child(UiKit.button("%s\n%s" % [perk["name"], perk["description"]], _choose.bind(perk["id"])))
 	open_panel()

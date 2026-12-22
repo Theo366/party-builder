@@ -86,7 +86,7 @@ func _on_answer(answer: Dictionary) -> void:
 	if index < questions.size():
 		content.add_child(UiKit.button("Continue", _show_question))
 	else:
-		content.add_child(UiKit.button("Ask them to join (%d%% chance)" % roundi(interest), _ask_to_join))
+		content.add_child(UiKit.button("Ask them to join (%d%% chance)" % roundi(Game.join_chance(interest)), _ask_to_join))
 
 
 func _ask_to_join() -> void:

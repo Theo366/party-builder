@@ -15,6 +15,7 @@ func open_list() -> void:
 	content.add_child(UiKit.label("£%d in the treasury · %d posters in stock (%s) · %d up in the city" % [roundi(Game.money), Game.posters_in_stock(), room, Game.posters_up.size()], 22, UiKit.QUIET))
 
 	_campaign_card()
+	_actions_card()
 	var rg := UiKit.card_column(content)
 	rg.add_child(UiKit.label("Reading group", 26, UiKit.RED.lightened(0.3)))
 	for g in Game.scheduled_groups:
@@ -77,6 +78,46 @@ func _campaign_card() -> void:
 	var d: Dictionary = Game._district(c["district"])
 	col.add_child(UiKit.label("%d days left. Push it by talking to people in %s, posters on %s there, stalls and comrades living there." % [maxi(Growth.days_left(), 0), d.get("name", ""), Data.name_of(Data.topics, c["topic"])], 20, UiKit.QUIET))
 	col.add_child(UiKit.button("Collect signatures (%d hours)" % int(Data.growth["campaigns"]["petition_hours"]), _petition))
+	if Game.has_unlock("allies"):
+		var why := Growth.action_block_reason("allies", "")
+		var ab := UiKit.button("Call in allies (+%d pressure)" % int(Growth.act_cfg("allies")["pressure"]) if why == "" else why, _act.bind("allies"))
+		ab.disabled = why != ""
+		col.add_child(ab)
+
+
+const ACTIONS := [
+	["speech", "Give a street speech here (1 hour)"],
+	["flyering", "Hand out flyers here (1 hour, £10)"],
+	["canvass", "Knock on doors here (3 hours)"],
+	["fundraiser", "Hold a fundraiser (3 hours)"],
+]
+
+
+func _actions_card() -> void:
+	var any := false
+	for a in ACTIONS:
+		if Game.has_unlock(a[0]):
+			any = true
+	if not any:
+		return
+	var col := UiKit.card_column(content)
+	col.add_child(UiKit.label("Actions", 26, UiKit.RED.lightened(0.3)))
+	var d: Dictionary = Game._district(Game.player_district)
+	col.add_child(UiKit.label("You're in %s." % d.get("name", "no district") if not d.is_empty() else "You're not in a district right now.", 20, UiKit.QUIET))
+	for a in ACTIONS:
+		if not Game.has_unlock(a[0]):
+			continue
+		var why := Growth.action_block_reason(a[0], Game.player_district)
+		var b := UiKit.button(a[1] if why == "" else "%s: %s" % [a[1].split(" (")[0], why], _act.bind(a[0]))
+		b.disabled = why != ""
+		col.add_child(b)
+
+
+func _act(id: String) -> void:
+	var text := Growth.do_action(id, Game.player_district)
+	Sfx.play("good")
+	open_list()
+	Game.notice.emit(text)
 
 
 func _petition() -> void:

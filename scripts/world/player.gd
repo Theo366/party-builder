@@ -23,7 +23,7 @@ func max_speed() -> float:
 	var s := float(Data.config.get("player_speed", 140))
 	if "bike" in Game.player.get("perks", []):
 		s *= float(Data.config.get("bike_speed_multiplier", 3))
-	return s
+	return s * Game.pct("walk_pct")
 
 
 func walk_to(point: Vector2) -> void:

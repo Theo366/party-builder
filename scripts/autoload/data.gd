@@ -18,8 +18,11 @@ var residents_by_id: Dictionary = {}
 var city_map: Dictionary = {}
 var lines: Dictionary = {}
 var goals: Array = []
-var skill_tree: Array = []
+var skill_tree: Array = []            # nodes
 var skill_tree_by_id: Dictionary = {}
+var skill_tree_rules: Dictionary = {}
+var skill_links: Dictionary = {}       # node id -> [neighbour ids], both directions
+var skill_depth: Dictionary = {}       # node id -> steps from the start
 var tasks: Array = []
 var growth: Dictionary = {}
 var unlocks: Array = []
@@ -46,14 +49,35 @@ func load_all() -> void:
 	city_map = _load("map_cambridge.json")
 	lines = _load("refusal_lines.json")
 	goals = _load("goals.json")
-	skill_tree = _load("skill_tree.json")
+	skill_tree_rules = _load("skill_tree.json")
+	skill_tree = skill_tree_rules.get("nodes", [])
 	skill_tree_by_id = _index(skill_tree)
+	_build_skill_graph()
 	tasks = _load("tasks.json")
 	growth = _load("growth.json")
 	unlocks = _load("unlocks.json")
 	campaigns = _load("campaigns.json")
 	stories = _load("stories.json")
 	names = _load("names.json")
+
+
+func _build_skill_graph() -> void:
+	skill_links = {}
+	for n in skill_tree:
+		skill_links[n["id"]] = []
+	for n in skill_tree:
+		for other in n.get("links", []):
+			if skill_links.has(other):
+				skill_links[n["id"]].append(other)
+				skill_links[other].append(n["id"])
+	skill_depth = {"start": 0}
+	var queue := ["start"]
+	while not queue.is_empty():
+		var id: String = queue.pop_front()
+		for other in skill_links.get(id, []):
+			if not skill_depth.has(other):
+				skill_depth[other] = int(skill_depth[id]) + 1
+				queue.append(other)
 
 
 func name_of(table: Dictionary, id: String) -> String:

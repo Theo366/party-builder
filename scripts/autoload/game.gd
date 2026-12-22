@@ -8,6 +8,7 @@ signal members_changed
 signal player_changed
 signal posters_changed
 signal perk_choice_ready
+signal skill_learned(node_id: String)
 signal notice(text: String)
 signal recruited(resident_id: String, by: String)   # by: "" when you recruited them
 
@@ -28,6 +29,7 @@ var assignments: Dictionary = {}      # task id -> [resident ids]
 var counters: Dictionary = {}         # reading_groups, posters_put
 var goals_done: Array = []
 var pending_perk_choices: int = 0
+var player_district: String = ""      # district the player is standing in, kept up to date by the map
 var sleeping: bool = false            # true while the night fast-forwards
 
 var _pause_requests: int = 0
@@ -56,8 +58,11 @@ func reset_state(starting_perk: String) -> void:
 		"books_read": [],
 		"perk": starting_perk,
 		"perks": [starting_perk] if starting_perk != "" else [],
-		"skills": [],
+		"skills": ["start"],
 		"skill_points": 0,
+		"perk_points": 0,
+		"perk_draft": [],
+		"rerolls": 0,
 		"reading": {},
 		"reading_cooldown_until": -1.0,
 		"fee": int(cfg.get("player_fee", 50)),
@@ -76,8 +81,15 @@ func reset_state(starting_perk: String) -> void:
 	sleeping = false
 	if starting_perk == "savings":
 		money += 400
+	if starting_perk == "activist_past":
+		player["skill_points"] = 3
+	_apply_one_off_perk(starting_perk)
 	if starting_perk == "well_read":
 		_finish_book(Data.books_by_id["manifesto"], false)
+	if starting_perk == "old_comrade":
+		var friend := Growth.spawn_contact("market", "", 0.0)
+		if not friend.is_empty():
+			resident_state[friend["id"]]["interest"] = 80.0
 	_last_month_index = _month_index()
 	_last_autosave_hour = 0
 	_emit_all()
@@ -219,6 +231,16 @@ func effect_sum(key: String) -> float:
 	return total
 
 
+func pct(key: String) -> float:
+	## 1 + the sum of percentage effects with this key, never below zero.
+	return maxf(0.0, 1.0 + effect_sum(key) / 100.0)
+
+
+func has_unlock(action: String) -> bool:
+	## Skills and perks can unlock new actions, e.g. effects {"unlock_speech": 1}.
+	return effect_sum("unlock_" + action) > 0.0
+
+
 func effect_product(key: String) -> float:
 	var total := 1.0
 	for e in _effect_sources():
@@ -238,8 +260,10 @@ func members() -> Array:
 
 func monthly_income() -> int:
 	var total: int = int(player.get("fee", 0))
+	var member_fees := 0
 	for r in members():
-		total += int(r["fee"])
+		member_fees += int(r["fee"])
+	total += roundi(member_fees * pct("fee_pct"))
 	return total
 
 
@@ -274,6 +298,7 @@ func recruit(resident_id: String, by: String = "") -> void:
 	st["commitment"] = float(c["start_if_recruited_by_comrade"] if by != "" else c["start"])
 	money += float(r["fee"])
 	player["skill_points"] = int(player["skill_points"]) + int(Data.config["skill_points"]["per_recruit"])
+	Growth.mark_new("you", "skill")
 	money_changed.emit()
 	members_changed.emit()
 	player_changed.emit()
@@ -345,7 +370,11 @@ func read_book(book: Dictionary) -> void:
 	## Reads a whole book at once by letting its hours pass. Used by tests.
 	start_reading(book)
 	if current_book().get("id", "") == book["id"]:
-		advance_minutes(float(book["read_hours"]) * 60.0 / effect_product("reading_speed") + 0.01)
+		advance_minutes(float(book["read_hours"]) * 60.0 / reading_speed() + 0.01)
+
+
+func reading_speed() -> float:
+	return effect_product("reading_speed") * pct("reading_pct")
 
 
 func is_reading_night(minute: float) -> bool:
@@ -372,7 +401,7 @@ func _progress_reading(minutes: float) -> void:
 	var awake := awake_minutes_between(game_minutes - minutes, game_minutes)
 	if awake <= 0.0:
 		return
-	player["reading"]["minutes"] = float(player["reading"]["minutes"]) + awake * effect_product("reading_speed")
+	player["reading"]["minutes"] = float(player["reading"]["minutes"]) + awake * reading_speed()
 	if reading_progress() >= 1.0:
 		var book := current_book()
 		player["reading"] = {}
@@ -592,14 +621,14 @@ func answer_impact() -> float:
 		+ float(c["impact_per_speaking"]) * int(player["stats"]["speaking"]) \
 		+ float(c["impact_per_book"]) * player["books_read"].size() \
 		+ effect_sum("impact_bonus")
-	return minf(impact, float(c["max_impact"]))
+	return minf(impact * pct("impact_pct"), float(c["max_impact"]))
 
 
 func interest_after_answer(interest: float, quality: float) -> float:
 	var c: Dictionary = Data.config["conversation"]
 	var change := quality * answer_impact()
 	if quality < 0.0:
-		change *= float(c["bad_answer_multiplier"])
+		change *= float(c["bad_answer_multiplier"]) * pct("bad_answer_pct")
 	return clampf(interest + change, float(c["min_interest"]), float(c["max_interest"]))
 
 
@@ -636,8 +665,13 @@ func answers_for(question: Dictionary) -> Array:
 	return out
 
 
+func join_chance(interest: float) -> float:
+	## The chance, in percent, that someone says yes when asked to join.
+	return clampf(interest + effect_sum("ask_bonus"), 0.0, 100.0)
+
+
 func roll_recruit(interest: float) -> bool:
-	return _rng.randf() * 100.0 < interest
+	return _rng.randf() * 100.0 < join_chance(interest)
 
 
 func set_interest(resident_id: String, value: float) -> void:
@@ -701,6 +735,7 @@ func design_quality(designer: Dictionary) -> float:
 	if designer["skill"] == "poster_design":
 		q += 1.0
 	q += 0.25 * mini(task_xp(designer["id"], "poster_design"), 8)
+	q += effect_sum("poster_quality")
 	return clampf(q, 1.0, 5.0)
 
 
@@ -714,7 +749,11 @@ func design_poster(designer: Dictionary, topic_id: String) -> Dictionary:
 
 
 func print_cost(count: int) -> float:
-	return count * float(poster_cfg()["print_cost_each"]) * effect_product("print_cost_multiplier")
+	return count * print_cost_each()
+
+
+func print_cost_each() -> float:
+	return float(poster_cfg()["print_cost_each"]) * effect_product("print_cost_multiplier") * pct("print_pct")
 
 
 func can_print(count: int) -> String:
@@ -763,7 +802,11 @@ func tear_chance(district: Dictionary) -> float:
 	## Chance per night that one poster in this district is torn down (after its first day).
 	var cfg := poster_cfg()
 	return clampf((float(cfg["tear_base"]) + float(cfg["tear_per_traffic"]) * float(district.get("traffic", 0.5)) \
-		+ float(cfg["tear_per_antagonist"]) * float(district.get("antagonist_share", 0.05))) * effect_product("tear_multiplier"), 0.0, 1.0)
+		+ float(cfg["tear_per_antagonist"]) * float(district.get("antagonist_share", 0.05))) * effect_product("tear_multiplier") * pct("tear_pct"), 0.0, 1.0)
+
+
+func police_chance_now(base_chance: float) -> float:
+	return base_chance * effect_product("police_multiplier") * pct("police_pct")
 
 
 func posters_in(district_id: String) -> int:
@@ -787,13 +830,27 @@ func postering_hours(district_count: int) -> float:
 	return float(poster_cfg()["postering_hours"]) + float(poster_cfg().get("hours_per_extra_district", 0.5)) * maxi(0, district_count - 1)
 
 
+func place_one_poster(district: Dictionary, pick_point: Callable) -> bool:
+	## One poster from stock into a district (used by the night crew).
+	for design in designs:
+		if int(design["stock"]) > 0:
+			design["stock"] = int(design["stock"]) - 1
+			var at: Vector2 = pick_point.call(district)
+			posters_up.append({"x": at.x, "y": at.y, "topic": design["topic"], "quality": design["quality"],
+				"day": day_number(), "district": district.get("id", "")})
+			counters["posters_put"] = int(counters.get("posters_put", 0)) + 1
+			posters_changed.emit()
+			return true
+	return false
+
+
 func go_postering(districts: Array, pick_point: Callable) -> Dictionary:
 	## Spreads the crew's posters evenly over the chosen districts.
 	## pick_point(district) gives a spot on a street there. Returns a report.
 	var cfg := poster_cfg()
 	var placed := 0
 	var base_chance := float(cfg["police_chance_night"] if is_night() else cfg["police_chance_day"])
-	var police_chance := base_chance * effect_product("police_multiplier")
+	var police_chance := police_chance_now(base_chance)
 	var split := poster_split(districts.size())
 	var queue := []
 	for i in districts.size():
@@ -848,7 +905,7 @@ func _posters_overnight(day: int) -> void:
 			if r["district"] != p["district"] or is_member(r["id"]):
 				continue
 			var mult := float(cfg["topic_match_multiplier"] if p["topic"] in r["topics"] else cfg["off_topic_multiplier"])
-			boosts[r["id"]] = float(boosts.get(r["id"], 0.0)) + float(cfg["interest_per_poster"]) * float(p["quality"]) * mult * float(d.get("traffic", 0.5))
+			boosts[r["id"]] = float(boosts.get(r["id"], 0.0)) + float(cfg["interest_per_poster"]) * pct("poster_interest_pct") * float(p["quality"]) * mult * float(d.get("traffic", 0.5))
 	var max_interest := float(Data.config["conversation"]["max_interest"])
 	for id in boosts:
 		var st: Dictionary = resident_state[id]
@@ -892,62 +949,156 @@ func check_goals() -> void:
 		var text := "Goal reached: %s!" % g["name"]
 		if float(g.get("reward_money", 0)) > 0:
 			text += " +£%d" % int(g["reward_money"])
-		if g.get("reward_perk", false):
-			pending_perk_choices += 1
-			text += " Pick a new perk."
 		notice.emit(text)
 		money_changed.emit()
 		if g.get("reward_perk", false):
-			perk_choice_ready.emit()
+			grant_perk_point("Goal reached: " + g["name"])
 
 
-func perk_options() -> Array:
-	## Three perks the player doesn't have yet, picked at random.
+func grant_perk_point(reason: String) -> void:
+	player["perk_points"] = int(player.get("perk_points", 0)) + 1
+	pending_perk_choices = int(player["perk_points"])
+	Growth.mark_new("you", "perk")
+	notice.emit("%s: you earned a perk point." % reason)
+	player_changed.emit()
+	perk_choice_ready.emit()
+
+
+func perk_draft() -> Array:
+	## The perks on offer for the next perk point. It stays the same until you pick or reroll.
+	if int(player.get("perk_points", 0)) <= 0:
+		return []
+	var ids: Array = player.get("perk_draft", [])
+	var valid := []
+	for id in ids:
+		if Data.perks.has(id) and not id in player["perks"]:
+			valid.append(id)
+	if valid.is_empty():
+		valid = _roll_draft()
+		player["perk_draft"] = valid
+	var out := []
+	for id in valid:
+		out.append(Data.perks[id])
+	return out
+
+
+func _roll_draft() -> Array:
+	var cfg: Dictionary = Data.growth["perks"]
+	var weights: Dictionary = cfg["rarity_weights"]
 	var pool := []
 	for p in Data.perks.values():
-		if p.get("kind", "") == "milestone" and not p["id"] in player["perks"]:
+		if p.get("kind", "") == "draft" and not p["id"] in player["perks"]:
+			pool.append(p)
+	var picked := []
+	while picked.size() < int(cfg["draft_size"]) and not pool.is_empty():
+		var total := 0.0
+		for p in pool:
+			total += float(weights.get(p.get("rarity", "common"), 1))
+		var roll := _rng.randf() * total
+		for p in pool:
+			roll -= float(weights.get(p.get("rarity", "common"), 1))
+			if roll <= 0.0:
+				picked.append(p["id"])
+				pool.erase(p)
+				break
+	return picked
+
+
+func reroll_cost() -> int:
+	return int(Data.growth["perks"]["reroll_cost"]) * int(pow(2, int(player.get("rerolls", 0))))
+
+
+func reroll_draft() -> String:
+	var cost := reroll_cost()
+	if money < cost:
+		return "Not enough money"
+	money -= cost
+	player["rerolls"] = int(player.get("rerolls", 0)) + 1
+	player["perk_draft"] = _roll_draft()
+	money_changed.emit()
+	save_game()
+	return ""
+
+
+func starting_options() -> Array:
+	## Three random starting perks for a new run.
+	var pool := []
+	for p in Data.perks.values():
+		if p.get("kind", "") == "starting":
 			pool.append(p)
 	_shuffle(pool)
 	return pool.slice(0, 3)
 
 
 func take_perk(perk_id: String) -> void:
-	if pending_perk_choices <= 0:
+	if int(player.get("perk_points", 0)) <= 0:
 		return
-	pending_perk_choices -= 1
+	player["perk_points"] = int(player["perk_points"]) - 1
+	pending_perk_choices = int(player["perk_points"])
 	player["perks"].append(perk_id)
-	var bonus := effect_sum_of(perk_id, "student_interest_bonus")
-	if bonus != 0.0:
-		var max_interest := float(Data.config["conversation"]["max_interest"])
-		for r in Data.residents:
-			if r["layer"] == "student" and not is_member(r["id"]):
-				var st: Dictionary = resident_state[r["id"]]
-				st["interest"] = minf(float(st["interest"]) + bonus, max_interest)
+	player["perk_draft"] = []
+	player["rerolls"] = 0
+	_apply_one_off_perk(perk_id)
 	player_changed.emit()
 	save_game()
+
+
+func _apply_one_off_perk(perk_id: String) -> void:
+	var max_interest := float(Data.config["conversation"]["max_interest"])
+	for pair in [["student_interest_bonus", "student"], ["service_interest_bonus", "service"]]:
+		var bonus := effect_sum_of(perk_id, pair[0])
+		if bonus == 0.0:
+			continue
+		for r in Data.residents:
+			if r["layer"] == pair[1] and not is_member(r["id"]):
+				var st: Dictionary = resident_state[r["id"]]
+				st["interest"] = minf(float(st["interest"]) + bonus, max_interest)
 
 
 func effect_sum_of(perk_id: String, key: String) -> float:
 	return float(Data.perks.get(perk_id, {}).get("effects", {}).get(key, 0.0))
 
 
-func can_learn_skill(skill: Dictionary) -> String:
-	if skill["id"] in player["skills"]:
+# ---------------------------------------------------------------- skill tree
+
+func skill_cost(node: Dictionary) -> Dictionary:
+	var rules: Dictionary = Data.skill_tree_rules
+	var depth := int(Data.skill_depth.get(node["id"], 0))
+	var money_list: Array = rules.get("money_by_depth", [0])
+	return {"points": int(rules.get("points_by_kind", {}).get(node["kind"], 1)),
+		"money": int(money_list[mini(depth, money_list.size() - 1)])}
+
+
+func skill_reachable(node: Dictionary) -> bool:
+	for other in Data.skill_links.get(node["id"], []):
+		if other in player["skills"]:
+			return true
+	return false
+
+
+func can_learn_skill(node: Dictionary) -> String:
+	if node["id"] in player["skills"]:
 		return "Learned"
-	for req in skill.get("requires", []):
-		if not req in player["skills"]:
-			return "Needs " + Data.skill_tree_by_id[req]["name"]
-	if int(player["skill_points"]) <= 0:
-		return "No skill points"
+	if not skill_reachable(node):
+		return "Learn a skill next to it first"
+	var cost := skill_cost(node)
+	if int(player["skill_points"]) < int(cost["points"]):
+		return "Needs %d skill point%s" % [cost["points"], "" if int(cost["points"]) == 1 else "s"]
+	if money < float(cost["money"]):
+		return "Needs £%d" % cost["money"]
 	return ""
 
 
-func learn_skill(skill: Dictionary) -> void:
-	if can_learn_skill(skill) != "":
+func learn_skill(node: Dictionary) -> void:
+	if can_learn_skill(node) != "":
 		return
-	player["skill_points"] = int(player["skill_points"]) - 1
-	player["skills"].append(skill["id"])
+	var cost := skill_cost(node)
+	player["skill_points"] = int(player["skill_points"]) - int(cost["points"])
+	money -= float(cost["money"])
+	player["skills"].append(node["id"])
+	money_changed.emit()
 	player_changed.emit()
+	skill_learned.emit(node["id"])
 	save_game()
 
 
@@ -989,6 +1140,16 @@ func load_game() -> bool:
 	money = float(parsed.get("money", money))
 	player.merge(parsed.get("player", {}), true)
 	player["fee"] = int(Data.config.get("player_fee", 50))
+	var known := ["start"]
+	for id in player.get("skills", []):
+		if Data.skill_tree_by_id.has(id) and not id in known:
+			known.append(id)
+	player["skills"] = known
+	var perks := []
+	for id in player.get("perks", []):
+		if Data.perks.has(id):
+			perks.append(id)
+	player["perks"] = perks
 	control_mode = parsed.get("control_mode", "tap")
 	speed_index = int(parsed.get("speed_index", 0))
 	designs = parsed.get("designs", [])
@@ -997,7 +1158,7 @@ func load_game() -> bool:
 	assignments = parsed.get("assignments", {})
 	counters.merge(parsed.get("counters", {}), true)
 	goals_done = parsed.get("goals_done", [])
-	pending_perk_choices = int(parsed.get("pending_perk_choices", 0))
+	pending_perk_choices = int(player.get("perk_points", 0))
 	Growth.from_save(parsed.get("growth", {}))
 	var saved: Dictionary = parsed.get("resident_state", {})
 	for id in saved:

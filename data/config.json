@@ -97,7 +97,7 @@
   ],
   "skill_points": {
     "per_recruit": 1,
-    "per_book": 1
+    "per_book": 0
   },
   "residents": {
     "_about": "How residents spend the day. Times in in-game hours.",

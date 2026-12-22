@@ -94,5 +94,59 @@
   "chance_per_day": 0.35,
   "min_days_as_member": 2,
   "days_between_for_one_comrade": 6
+ },
+ "perks": {
+  "_about": "Perk drafts. Each perk point shows three perks to choose from, weighted by rarity.",
+  "rarity_weights": {
+   "common": 70,
+   "rare": 25,
+   "legendary": 5
+  },
+  "draft_size": 3,
+  "reroll_cost": 50,
+  "perk_point_at_support": [
+   25,
+   50
+  ],
+  "perk_point_per_campaign_win": true
+ },
+ "actions": {
+  "_about": "Actions unlocked by skills and perks.",
+  "speech": {
+   "hours": 1,
+   "support_base": 1.0,
+   "support_per_speaking": 0.3,
+   "interest": 3,
+   "pressure": 6
+  },
+  "flyering": {
+   "hours": 1,
+   "cost": 10,
+   "interest": 2,
+   "support": 0.4,
+   "contact_chance": 0.25
+  },
+  "canvass": {
+   "hours": 3,
+   "interest": 4,
+   "support": 0.8,
+   "pressure": 10
+  },
+  "fundraiser": {
+   "hours": 3,
+   "cooldown_days": 7,
+   "per_member": 20,
+   "per_support_point": 3
+  },
+  "allies": {
+   "pressure": 25
+  },
+  "social_media": {
+   "support_everywhere": 0.15,
+   "per_member_with_skill": 0.1
+  },
+  "night_crew": {
+   "posters_each": 5
+  }
  }
 }

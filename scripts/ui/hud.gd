@@ -37,6 +37,8 @@ var _banner_tween: Tween
 var _last_money := 0.0
 var _banner_queue: Array = []
 var goals: PanelContainer
+var skill_tree: PanelContainer
+var _perk_offer := false
 var _badges: Dictionary = {}   # menu prefix -> badge label
 
 
@@ -69,6 +71,8 @@ func _ready() -> void:
 	report = _add_panel("res://scripts/ui/report_panel.gd")
 	story = _add_panel("res://scripts/ui/story_panel.gd")
 	goals = _add_panel("res://scripts/ui/goals_panel.gd")
+	skill_tree = _add_panel("res://scripts/ui/skill_tree_panel.gd")
+	Game.perk_choice_ready.connect(func(): _perk_offer = true)
 	Growth.unseen_changed.connect(_refresh_badges)
 	Game.player_changed.connect(_refresh_badges)
 	_refresh_badges()
@@ -89,7 +93,7 @@ func _ready() -> void:
 
 
 func any_panel_open() -> bool:
-	for p in [conversation, books, party, settings, start, organise, you, perk_choice, report, story, goals]:
+	for p in [conversation, books, party, settings, start, organise, you, perk_choice, report, story, goals, skill_tree]:
 		if p.is_open():
 			return true
 	return false
@@ -125,7 +129,9 @@ func _process(_delta: float) -> void:
 	## Offer a perk choice, then comrades' stories, as soon as nothing else is on screen.
 	if not Game.has_started or any_panel_open() or area_bar.is_open():
 		return
-	if Game.pending_perk_choices > 0:
+	if _perk_offer and int(Game.player.get("perk_points", 0)) > 0:
+		# Offer the draft once when a point is earned; after "Decide later" it waits on the You page.
+		_perk_offer = false
 		perk_choice.open_choice()
 	elif not Game.sleeping and Growth.has_report():
 		var r := Growth.take_report()
@@ -262,10 +268,7 @@ func _add_badge(button: Button, prefix: String) -> void:
 
 func _refresh_badges() -> void:
 	for prefix in _badges:
-		var on := Growth.has_new(prefix)
-		if prefix == "you":
-			on = int(Game.player.get("skill_points", 0)) > 0
-		_badges[prefix].visible = on
+		_badges[prefix].visible = Growth.has_new(prefix)
 
 
 func _build_banner() -> void:

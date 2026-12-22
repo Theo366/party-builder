@@ -50,6 +50,10 @@ func _ready() -> void:
 	hud.area_bar.cancelled.connect(_stop_picking_area)
 	hud.area_bar.marks_changed.connect(func(ids): city.show_marked(ids))
 	Game.recruited.connect(_on_recruited)
+	var poster_rng := RandomNumberGenerator.new()
+	poster_rng.randomize()
+	Growth.pick_poster_point = func(d: Dictionary) -> Vector2:
+		return city.walk.random_street_point(Rect2(d["rect"][0], d["rect"][1], d["rect"][2], d["rect"][3]).grow(-30), poster_rng) + Vector2(poster_rng.randf_range(-14, 14), poster_rng.randf_range(-14, 14))
 	hud.report_shown.connect(_support_pops)
 
 	if not Game.has_started:
@@ -58,7 +62,10 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	## Night routine: head home at 22:00, fast-forward the night, wake at 07:00.
-	if not Game.has_started or hud.any_panel_open():
+	if not Game.has_started:
+		return
+	Game.player_district = city.district_at(player.position).get("id", "")
+	if hud.any_panel_open():
 		return
 	var night: Dictionary = Data.config["night"]
 	var h := Game.hour_of_day()

@@ -10,13 +10,16 @@ func open_page() -> void:
 	set_title("You")
 	_render()
 	open_panel()
+	Growth.mark_seen("you")
 
 
 func _render() -> void:
 	UiKit.clear(content)
 	var points := int(Game.player.get("skill_points", 0))
 	var skills_label := "Skills (%d)" % points if points > 0 else "Skills"
-	content.add_child(UiKit.tabs([["stats", "Stats"], ["skills", skills_label], ["perks", "Perks"]], _tab, _switch))
+	var pp := int(Game.player.get("perk_points", 0))
+	var perks_label := "Perks (%d)" % pp if pp > 0 else "Perks"
+	content.add_child(UiKit.tabs([["stats", "Stats"], ["skills", skills_label], ["perks", perks_label]], _tab, _switch))
 	match _tab:
 		"stats":
 			_stats()
@@ -56,32 +59,33 @@ func _stats() -> void:
 
 func _skills() -> void:
 	var points := int(Game.player.get("skill_points", 0))
-	content.add_child(UiKit.label("%d skill point%s to spend. You earn one for each recruit and each book you finish." % [points, "" if points == 1 else "s"], 22, UiKit.QUIET))
-	for tier in [1, 2, 3]:
-		content.add_child(UiKit.label("Tier %d" % tier, 22, UiKit.QUIET))
-		for sk in Data.skill_tree:
-			if int(sk["tier"]) != tier:
-				continue
-			var skill: Dictionary = sk
-			var col := UiKit.card_column(content)
-			var learned: bool = skill["id"] in Game.player["skills"]
-			col.add_child(UiKit.label(skill["name"] + (" (learned)" if learned else ""), 24, UiKit.GOOD if learned else UiKit.INK))
-			col.add_child(UiKit.label(skill["description"], 20, UiKit.QUIET))
-			if not learned:
-				var reason := Game.can_learn_skill(skill)
-				var b := UiKit.button("Learn (1 point)" if reason == "" else reason, _learn.bind(skill))
-				b.custom_minimum_size = Vector2(0, 64)
-				b.disabled = reason != ""
-				col.add_child(b)
-
-
-func _learn(skill: Dictionary) -> void:
-	Game.learn_skill(skill)
-	_render()
+	content.add_child(UiKit.label("%d skill point%s to spend. You earn one for each recruit. Skills further from the centre also cost money." % [points, "" if points == 1 else "s"], 22, UiKit.QUIET))
+	content.add_child(UiKit.button("Open the skill tree", func(): get_parent().get_parent().skill_tree.open_tree()))
+	var learned: Array = Game.player.get("skills", [])
+	if learned.size() <= 1:
+		content.add_child(UiKit.label("Nothing learned yet.", 22, UiKit.QUIET))
+	for id in learned:
+		if id == "start" or not Data.skill_tree_by_id.has(id):
+			continue
+		var n: Dictionary = Data.skill_tree_by_id[id]
+		if n["kind"] == "small":
+			continue
+		var col := UiKit.card_column(content)
+		col.add_child(UiKit.label(n["name"], 24, Color(n.get("colour", "#ffffff"))))
+		col.add_child(UiKit.label(n["description"], 20))
+	var small := 0
+	for id in learned:
+		if Data.skill_tree_by_id.has(id) and Data.skill_tree_by_id[id]["kind"] == "small":
+			small += 1
+	if small > 0:
+		content.add_child(UiKit.label("Plus %d small skill%s." % [small, "" if small == 1 else "s"], 20, UiKit.QUIET))
 
 
 func _perks() -> void:
 	var perks: Array = Game.player.get("perks", [])
+	var pp := int(Game.player.get("perk_points", 0))
+	if pp > 0:
+		content.add_child(UiKit.button("Choose a perk (%d point%s waiting)" % [pp, "" if pp == 1 else "s"], func(): close_panel(); get_parent().get_parent().perk_choice.open_choice()))
 	if perks.is_empty():
 		content.add_child(UiKit.label("No perks yet.", 24, UiKit.QUIET))
 	for id in perks:
@@ -91,5 +95,5 @@ func _perks() -> void:
 		var col := UiKit.card_column(content)
 		col.add_child(UiKit.label(p["name"], 26, UiKit.RED.lightened(0.3)))
 		col.add_child(UiKit.label(p["description"], 20))
-		col.add_child(UiKit.label("Starting perk" if p.get("kind", "") == "starting" else "Earned from a party goal", 18, UiKit.QUIET))
-	content.add_child(UiKit.label("Reach party goals (Goals button) to pick more perks.", 20, UiKit.QUIET))
+		col.add_child(UiKit.label("Starting perk" if p.get("kind", "") == "starting" else String(p.get("rarity", "common")).capitalize() + " perk", 18, UiKit.QUIET))
+	content.add_child(UiKit.label("You earn perk points from party goals, district milestones (25% and 50%) and won campaigns.", 20, UiKit.QUIET))

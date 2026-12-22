@@ -113,6 +113,28 @@ func _initialize() -> void:
 		Game.money = 3000.0
 		Growth.buy("office")
 
+	# Actions unlocked by skills and perks.
+	check(Growth.action_block_reason("speech", "market") == "Locked", "speeches locked at first")
+	Game.player["perks"].append("loudhailer")
+	check(Growth.action_block_reason("speech", "market") == "", "a perk unlocks speeches")
+	var sup: float = Growth.support_of("market")
+	Growth.do_action("speech", "market")
+	check(Growth.support_of("market") > sup, "a speech raises support")
+	check(Growth.action_block_reason("speech", "market") != "", "one speech a day")
+	Game.player["perks"].append("bucket")
+	var m0: float = Game.money
+	Growth.do_action("fundraiser", "")
+	check(Game.money > m0, "a fundraiser raises money")
+	Game.player["perks"].append("insomniacs")
+	Game.designs.append({"topic": "housing", "quality": 2.0, "designer": "", "stock": 20})
+	Growth.pick_poster_point = func(d: Dictionary) -> Vector2: return Vector2(d["rect"][0] + 10, d["rect"][1] + 10)
+	var crew_member: Dictionary = Game.members()[0]
+	if not crew_member["id"] in Game.assignments.get("postering", []):
+		Game.toggle_assignment("postering", crew_member["id"])
+	var up: int = Game.posters_up.size()
+	Growth._passive_actions()
+	check(Game.posters_up.size() > up, "the night crew puts posters up on its own")
+
 	# Save and load keeps new people and growth.
 	var extra_id: String = c["id"]
 	Game.save_game()

@@ -16,7 +16,7 @@
     "type": "reading_groups",
     "target": 1,
     "reward_money": 100,
-    "reward_perk": false,
+    "reward_perk": true,
     "after": [
       "first_comrade"
     ]

@@ -81,16 +81,25 @@ func _initialize() -> void:
 	var money_before_recruit: float = Game.money
 	Game.recruit(r["id"])
 	check(absf(Game.money - money_before_recruit - r["fee"]) < 0.01 or Game.goals_done.size() > 0, "recruit paid first fee up front")
-	check(Game.pending_perk_choices == 1, "first comrade goal offers a perk")
-	var options: Array = Game.perk_options()
+	check(int(Game.player["perk_points"]) == 1, "first comrade goal gives a perk point")
+	var options: Array = Game.perk_draft()
 	check(options.size() == 3, "three perks offered")
+	check(Game.perk_draft()[0]["id"] == options[0]["id"], "the draft stays the same until you choose")
+	Game.money += 100.0
+	var before_reroll: float = Game.money
+	Game.reroll_draft()
+	check(Game.money == before_reroll - 50.0 and Game.reroll_cost() == 100, "reroll costs £50, then doubles")
+	options = Game.perk_draft()
 	Game.take_perk(options[0]["id"])
-	check(options[0]["id"] in Game.player["perks"], "perk taken")
-	check(int(Game.player["skill_points"]) >= 2, "skill points from books and recruit")
-	var sk: Dictionary = Data.skill_tree_by_id["listener"]
+	check(options[0]["id"] in Game.player["perks"] and int(Game.player["perk_points"]) == 0, "perk taken")
+	check(int(Game.player["skill_points"]) == 1, "one skill point from the recruit, none from books")
+	check(Game.can_learn_skill(Data.skill_tree_by_id["agitator_2"]) != "", "can't learn a skill that isn't next to one you have")
+	var sk: Dictionary = Data.skill_tree_by_id["agitator_1"]
 	var imp: float = Game.answer_impact()
 	Game.learn_skill(sk)
-	check(Game.answer_impact() == imp + 3.0, "Good listener adds 3% impact")
+	check(absf(Game.answer_impact() - imp * 1.03) < 0.01 or Game.answer_impact() >= float(Data.config["conversation"]["max_impact"]), "Sharper arguments adds 3%% impact (%.2f -> %.2f)" % [imp, Game.answer_impact()])
+	check(Game.skill_cost(Data.skill_tree_by_id["agitator_7"])["money"] > 0, "far skills cost money")
+	check(Game.skill_cost(Data.skill_tree_by_id["agitator_7"])["points"] == 3, "keystones cost 3 points")
 	var money: float = Game.money
 	Game.advance_minutes(31 * 1440)
 	check(Game.money >= money + 5 + r["fee"], "monthly fees collected: £%d" % (Game.money - money))

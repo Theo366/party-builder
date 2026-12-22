@@ -1,86 +1,290 @@
 [
-  {
-    "id": "bike",
-    "name": "Second-hand bike",
-    "kind": "starting",
-    "description": "You start with a bike and move three times faster.",
-    "effects": {}
-  },
-  {
-    "id": "savings",
-    "name": "Some savings",
-    "kind": "starting",
-    "description": "You start with \u00a3400 more in the party treasury.",
-    "effects": {}
-  },
-  {
-    "id": "well_read",
-    "name": "Well read",
-    "kind": "starting",
-    "description": "You have already read The Communist Manifesto.",
-    "effects": {}
-  },
-  {
-    "id": "wheatpaste",
-    "name": "Strong wheatpaste",
-    "kind": "milestone",
-    "description": "Your posters are a third less likely to be torn down.",
-    "effects": {
-      "tear_multiplier": 0.67
-    }
-  },
-  {
-    "id": "su_contact",
-    "name": "Students' union contact",
-    "kind": "milestone",
-    "description": "Every student not yet in the party gets +10% interest.",
-    "effects": {
-      "student_interest_bonus": 10
-    }
-  },
-  {
-    "id": "print_coop",
-    "name": "Printing co-op",
-    "kind": "milestone",
-    "description": "Printing posters costs half as much.",
-    "effects": {
-      "print_cost_multiplier": 0.5
-    }
-  },
-  {
-    "id": "lookout",
-    "name": "A good lookout",
-    "kind": "milestone",
-    "description": "The police are half as likely to catch you postering.",
-    "effects": {
-      "police_multiplier": 0.5
-    }
-  },
-  {
-    "id": "study_space",
-    "name": "Library study space",
-    "kind": "milestone",
-    "description": "You read 50% faster.",
-    "effects": {
-      "reading_speed": 1.5
-    }
-  },
-  {
-    "id": "friendly_face",
-    "name": "Friendly face",
-    "kind": "milestone",
-    "description": "People are 10% less likely to refuse to talk.",
-    "effects": {
-      "refusal_bonus": -0.1
-    }
-  },
-  {
-    "id": "big_bag",
-    "name": "Big tote bags",
-    "kind": "milestone",
-    "description": "Everyone carries 5 more posters when postering.",
-    "effects": {
-      "posters_per_person_bonus": 5
-    }
+ {
+  "id": "bike",
+  "name": "Second-hand bike",
+  "kind": "starting",
+  "rarity": "common",
+  "description": "You start with a bike and move three times faster.",
+  "effects": {}
+ },
+ {
+  "id": "savings",
+  "name": "Some savings",
+  "kind": "starting",
+  "rarity": "common",
+  "description": "You start with £400 more in the party treasury.",
+  "effects": {}
+ },
+ {
+  "id": "well_read",
+  "name": "Well read",
+  "kind": "starting",
+  "rarity": "common",
+  "description": "You have already read The Communist Manifesto.",
+  "effects": {}
+ },
+ {
+  "id": "old_comrade",
+  "name": "An old comrade",
+  "kind": "starting",
+  "rarity": "common",
+  "description": "A friend from your last group lives nearby and is very keen to join (80% interest).",
+  "effects": {}
+ },
+ {
+  "id": "union_family",
+  "name": "Union family",
+  "kind": "starting",
+  "rarity": "common",
+  "description": "Your family were union people. Service workers start with +10% interest.",
+  "effects": {
+   "service_interest_bonus": 10
   }
+ },
+ {
+  "id": "activist_past",
+  "name": "Activist past",
+  "kind": "starting",
+  "rarity": "common",
+  "description": "You've done this before: start with 3 skill points.",
+  "effects": {}
+ },
+ {
+  "id": "wheatpaste",
+  "name": "Strong wheatpaste",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Posters are 30% less likely to be torn down.",
+  "effects": {
+   "tear_pct": -30
+  }
+ },
+ {
+  "id": "print_coop",
+  "name": "Print co-op",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "A friendly print shop: printing 40% cheaper.",
+  "effects": {
+   "print_pct": -40
+  }
+ },
+ {
+  "id": "lookout",
+  "name": "Lookout",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Someone always keeps watch: 50% less chance of a police fine.",
+  "effects": {
+   "police_pct": -50
+  }
+ },
+ {
+  "id": "study_space",
+  "name": "Quiet study space",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Read 50% faster.",
+  "effects": {
+   "reading_pct": 50
+  }
+ },
+ {
+  "id": "friendly_face",
+  "name": "Friendly face",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "10% fewer people refuse to talk.",
+  "effects": {
+   "refusal_bonus": -0.1
+  }
+ },
+ {
+  "id": "big_bag",
+  "name": "Big bag",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Everyone carries 5 more posters.",
+  "effects": {
+   "posters_per_person_bonus": 5
+  }
+ },
+ {
+  "id": "su_contact",
+  "name": "Students' union contact",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Every student not yet in the party gets +10% interest.",
+  "effects": {
+   "student_interest_bonus": 10
+  }
+ },
+ {
+  "id": "tea",
+  "name": "Tea and biscuits",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Reading groups give +4 commitment.",
+  "effects": {
+   "reading_commitment_bonus": 4
+  }
+ },
+ {
+  "id": "shoes",
+  "name": "Comfortable shoes",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Walk 20% faster.",
+  "effects": {
+   "walk_pct": 20
+  }
+ },
+ {
+  "id": "group_chat",
+  "name": "Busy group chat",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Commitment fades 25% slower.",
+  "effects": {
+   "drift_pct": -25
+  }
+ },
+ {
+  "id": "agitprop",
+  "name": "Agitprop",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "Posters give 50% more interest, but 20% more get torn down.",
+  "effects": {
+   "poster_interest_pct": 50,
+   "tear_pct": 20
+  }
+ },
+ {
+  "id": "dialectician",
+  "name": "Dialectician",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "Good answers move people 15% further.",
+  "effects": {
+   "impact_pct": 15
+  }
+ },
+ {
+  "id": "local_celebrity",
+  "name": "Local celebrity",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "All support gains +20%.",
+  "effects": {
+   "support_pct": 20
+  }
+ },
+ {
+  "id": "hardship_fund",
+  "name": "Hardship fund",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "Commitment fades 40% slower and comrades pay 5% more.",
+  "effects": {
+   "drift_pct": -40,
+   "fee_pct": 5
+  }
+ },
+ {
+  "id": "allotment",
+  "name": "Allotment comrades",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "Supporters donate 30% more.",
+  "effects": {
+   "donation_pct": 30
+  }
+ },
+ {
+  "id": "loudhailer",
+  "name": "Loudhailer",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "Unlocks street speeches.",
+  "effects": {
+   "unlock_speech": 1
+  }
+ },
+ {
+  "id": "leftover_flyers",
+  "name": "Box of flyers",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "Unlocks flyering.",
+  "effects": {
+   "unlock_flyering": 1
+  }
+ },
+ {
+  "id": "bucket",
+  "name": "Collection bucket",
+  "kind": "draft",
+  "rarity": "rare",
+  "description": "Unlocks fundraisers.",
+  "effects": {
+   "unlock_fundraiser": 1
+  }
+ },
+ {
+  "id": "vanguard",
+  "name": "Vanguard discipline",
+  "kind": "draft",
+  "rarity": "legendary",
+  "description": "Comrades' daily jobs work 50% better, but commitment fades 50% faster.",
+  "effects": {
+   "job_pct": 50,
+   "drift_pct": 50
+  }
+ },
+ {
+  "id": "mass_line",
+  "name": "Mass line",
+  "kind": "draft",
+  "rarity": "legendary",
+  "description": "All support gains +40%, but your arguments move people 10% less.",
+  "effects": {
+   "support_pct": 40,
+   "impact_pct": -10
+  }
+ },
+ {
+  "id": "charismatic",
+  "name": "Charismatic leader",
+  "kind": "draft",
+  "rarity": "legendary",
+  "description": "+2 questions per conversation and 15% fewer refusals, but comrades recruit 30% worse.",
+  "effects": {
+   "extra_questions": 2,
+   "refusal_bonus": -0.15,
+   "comrade_recruit_pct": -30
+  }
+ },
+ {
+  "id": "popular_front",
+  "name": "Popular front",
+  "kind": "draft",
+  "rarity": "legendary",
+  "description": "Rival groups are 30% slower, but campaigns get 10% less pressure from you.",
+  "effects": {
+   "rival_pct": -30,
+   "pressure_pct": -10
+  }
+ },
+ {
+  "id": "insomniacs",
+  "name": "Insomniac crew",
+  "kind": "draft",
+  "rarity": "legendary",
+  "description": "Unlocks the night crew, and the police almost never catch them (60% fewer fines).",
+  "effects": {
+   "unlock_night_crew": 1,
+   "police_pct": -60
+  }
+ }
 ]
