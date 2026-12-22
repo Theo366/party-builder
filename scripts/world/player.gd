@@ -12,6 +12,8 @@ var joystick_vector := Vector2.ZERO
 var velocity := Vector2.ZERO
 var auto_pilot := false           # true while walking home at night
 var _path := PackedVector2Array()
+var _home_door := Vector2.ZERO
+var _stuck_time := 0.0            # how long auto-pilot has made no progress
 
 
 func _ready() -> void:
@@ -43,6 +45,8 @@ func walk_to_resident(resident: Node2D) -> void:
 func go_home(door: Vector2) -> void:
 	auto_pilot = true
 	target_resident = null
+	_home_door = door
+	_stuck_time = 0.0
 	_path = walk.find_path(position, door, false)
 
 
@@ -74,6 +78,8 @@ func _process(delta: float) -> void:
 			desired = _steer()
 	elif not _path.is_empty():
 		desired = _steer()
+		if auto_pilot:
+			_check_stuck(delta)
 		if _path.is_empty() and auto_pilot:
 			auto_pilot = false
 			velocity = Vector2.ZERO
@@ -84,8 +90,16 @@ func _process(delta: float) -> void:
 
 func _steer() -> Vector2:
 	## Head for the next waypoint, slowing down before the last one.
-	while _path.size() > 0 and position.distance_to(_path[0]) < (24.0 if _path.size() > 1 else 10.0):
-		_path.remove_at(0)
+	# Move on to the next waypoint once close, but only cut the corner if the
+	# straight line to the one after it is clear (or the bank can trap you).
+	while _path.size() > 0:
+		var d := position.distance_to(_path[0])
+		if d < 6.0 or (_path.size() == 1 and d < 10.0):
+			_path.remove_at(0)
+		elif _path.size() > 1 and d < 24.0 and walk.clear_line(position, _path[1], float(Data.config["walk"]["body_radius"]) + 2.0):
+			_path.remove_at(0)
+		else:
+			break
 	if _path.is_empty():
 		return Vector2.ZERO
 	var to := _path[0] - position
@@ -94,6 +108,21 @@ func _steer() -> Vector2:
 		var decel := float(Data.config["movement"]["deceleration"])
 		speed = minf(speed, sqrt(2.0 * decel * to.length()) + 20.0)
 	return to.normalized() * speed
+
+
+func _check_stuck(delta: float) -> void:
+	## Safety net for the walk home: re-plan if no progress, and as a last resort
+	## just get home (it's night; nobody is watching).
+	if velocity.length() > 5.0:
+		_stuck_time = maxf(0.0, _stuck_time - delta)
+	else:
+		_stuck_time += delta
+	if _stuck_time > 0.6 and _stuck_time - delta <= 0.6:
+		_path = walk.find_path(walk.nearest_walkable(position), _home_door, false)
+	if _stuck_time > 2.5:
+		position = walk.nearest_walkable(_home_door + Vector2(0, 20))
+		_path = PackedVector2Array([position])
+		_stuck_time = 0.0
 
 
 func _apply_velocity(desired: Vector2, delta: float) -> void:
