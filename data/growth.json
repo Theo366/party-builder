@@ -36,7 +36,7 @@
   "recruit_min_charisma": 2,
   "recruit_interest_base": 2,
   "recruit_interest_per_speaking": 1,
-  "recruit_join_factor": 0.08,
+  "recruit_join_factor": 0.12,
   "recruit_friend_chance": 0.08,
   "paper_money_base": 2,
   "paper_money_per_speaking": 1,

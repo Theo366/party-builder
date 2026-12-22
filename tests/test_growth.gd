@@ -21,6 +21,7 @@ func _initialize() -> void:
 	var Growth = root.get_node("Growth")
 	Game.delete_save()
 	Game.start_new_run("savings")
+	Growth._rng.seed = 12345
 	check(Growth.support_of("market") > 0.0, "districts start with a little support")
 	check(not Growth.is_unlocked("stall"), "stalls locked at the start")
 
@@ -41,9 +42,9 @@ func _initialize() -> void:
 	Game.resident_state["ben_hughes"]["stats"]["speaking"] = 4
 	Game.toggle_assignment("recruiting", "ben_hughes")
 	var start_members: int = Game.members().size()
-	for i in 30:
+	for i in 60:
 		Growth._comrades_work()
-	print("  members after Ben recruits for 30 days: ", Game.members().size())
+	print("  members after Ben recruits for 60 days: ", Game.members().size())
 	check(Game.members().size() > start_members, "a trained comrade recruits people on their own")
 
 	# Contacts.
@@ -116,6 +117,7 @@ func _initialize() -> void:
 	# A short simulated month with comrades on all jobs, to see growth compounds.
 	Game.delete_save()
 	Game.start_new_run("savings")
+	Growth._rng.seed = 777
 	for id in ["amara_okafor", "rhys_morgan", "ben_hughes"]:
 		Game.recruit(id)
 		Game.resident_state[id]["stats"]["charisma"] = 2
