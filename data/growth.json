@@ -1,0 +1,96 @@
+{
+ "_about": "How the party grows by itself. Support is the share of a district (0-100%) that backs the party. All amounts are per day unless they say otherwise.",
+ "support": {
+  "start": 1.0,
+  "per_poster": 0.05,
+  "per_member_living_there": 0.15,
+  "per_conversation": 0.4,
+  "decay_share": 0.05,
+  "_decay_about": "Each night a district loses this share of its support, so it has to be kept up.",
+  "interest_per_support_point": 0.04,
+  "max_daily_interest_from_support": 2.0,
+  "refusal_reduction_at_full_support": 0.3,
+  "milestones": [
+   {
+    "at": 10,
+    "name": "Foothold",
+    "reward_money": 10
+   },
+   {
+    "at": 25,
+    "name": "Known locally",
+    "reward_money": 20
+   },
+   {
+    "at": 50,
+    "name": "Red district",
+    "reward_money": 40
+   }
+  ]
+ },
+ "comrades": {
+  "_about": "What comrades do on their own each day when picked for a job in Party > Tasks.",
+  "stall_support_base": 0.3,
+  "stall_support_per_charisma": 0.15,
+  "stall_contact_chance": 0.1,
+  "recruit_min_charisma": 2,
+  "recruit_interest_base": 2,
+  "recruit_interest_per_speaking": 1,
+  "recruit_join_factor": 0.08,
+  "recruit_friend_chance": 0.08,
+  "paper_money_base": 2,
+  "paper_money_per_speaking": 1,
+  "paper_support": 0.4,
+  "commitment_per_day_worked": 1.0
+ },
+ "commitment": {
+  "_about": "How attached each comrade is to the party (0-100). Below leave_below they quit.",
+  "start": 60,
+  "start_if_recruited_by_comrade": 50,
+  "drift_per_day": 0.8,
+  "per_reading_group": 6,
+  "warn_below": 25,
+  "leave_below": 5,
+  "interest_after_leaving": 20
+ },
+ "contacts": {
+  "_about": "New people who appear on the map: friends of comrades, people met at stalls, and newcomers in districts that know the party.",
+  "max_residents": 70,
+  "new_face_chance_per_support_point": 0.003,
+  "interest_range": [
+   25,
+   45
+  ],
+  "interest_bonus_from_support": 0.4,
+  "new_layer_share": 0.35
+ },
+ "campaigns": {
+  "_about": "Local fights. You and a rival group race to the target pressure before the deadline.",
+  "first_after_day": 3,
+  "days_between": 4,
+  "pressure_per_poster_on_topic": 3,
+  "pressure_per_poster_off_topic": 0.5,
+  "pressure_per_member_living_there": 1.5,
+  "pressure_per_stall": 6,
+  "pressure_per_conversation": 5,
+  "pressure_bonus_if_they_care": 4,
+  "petition_hours": 2,
+  "petition_pressure_base": 8,
+  "petition_pressure_per_charisma": 2,
+  "rally_pressure": 30
+ },
+ "rally": {
+  "cost": 25,
+  "hours": 3,
+  "cooldown_days": 7,
+  "support_in_district": 8,
+  "support_elsewhere": 1.0,
+  "counter_protest_chance_per_antagonist_share": 4.0,
+  "counter_protest_keeps": 0.5
+ },
+ "stories": {
+  "chance_per_day": 0.35,
+  "min_days_as_member": 2,
+  "days_between_for_one_comrade": 6
+ }
+}

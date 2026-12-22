@@ -21,6 +21,11 @@ var goals: Array = []
 var skill_tree: Array = []
 var skill_tree_by_id: Dictionary = {}
 var tasks: Array = []
+var growth: Dictionary = {}
+var unlocks: Array = []
+var campaigns: Array = []
+var stories: Array = []
+var names: Dictionary = {}
 
 
 func _ready() -> void:
@@ -44,6 +49,11 @@ func load_all() -> void:
 	skill_tree = _load("skill_tree.json")
 	skill_tree_by_id = _index(skill_tree)
 	tasks = _load("tasks.json")
+	growth = _load("growth.json")
+	unlocks = _load("unlocks.json")
+	campaigns = _load("campaigns.json")
+	stories = _load("stories.json")
+	names = _load("names.json")
 
 
 func name_of(table: Dictionary, id: String) -> String:

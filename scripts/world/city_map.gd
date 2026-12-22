@@ -16,6 +16,8 @@ func setup(data: Dictionary) -> void:
 	map_data = data
 	walk.build(data)
 	Game.posters_changed.connect(queue_redraw)
+	Growth.support_changed.connect(queue_redraw)
+	Growth.campaign_changed.connect(queue_redraw)
 	queue_redraw()
 
 
@@ -111,7 +113,13 @@ func _draw() -> void:
 	for d in map_data["districts"]:
 		var r := _rect(d["rect"])
 		draw_rect(r, Color(d["colour"]))
+		# Support turns a district red: faint at a foothold, strong once it's a red district.
+		var share := clampf(Growth.support_of(d["id"]) / 50.0, 0.0, 1.0)
+		if share > 0.0:
+			draw_rect(r, Color(0.78, 0.12, 0.1, 0.05 + 0.4 * share))
 		draw_rect(r, Color(1, 1, 1, 0.06), false, 4.0)
+		if Growth.support_of(d["id"]) >= 50.0:
+			draw_rect(r.grow(-4), Color(0.9, 0.2, 0.15, 0.7), false, 6.0)
 	var river: Dictionary = map_data["river"]
 	draw_polyline(_points(river["points"]), Color("#1c2a32"), float(river["width"]) + 14.0)
 	draw_polyline(_points(river["points"]), Color(river["colour"]), float(river["width"]))
@@ -145,6 +153,30 @@ func _draw() -> void:
 	for d in map_data["districts"]:
 		var r := _rect(d["rect"])
 		draw_string(font, r.position + Vector2(16, 40), d["name"].to_upper(), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 32, 26, Color(1, 1, 1, 0.35))
+		var sup := Growth.support_of(d["id"])
+		var tag := "%d%% support" % roundi(sup)
+		var m := Growth.milestone_name(d["id"])
+		if m != "":
+			tag += " · " + m
+		draw_string(font, r.position + Vector2(16, 70), tag, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 32, 22,
+			Color(1.0, 0.55, 0.5, 0.75) if sup >= 10.0 else Color(1, 1, 1, 0.3))
+	if not Growth.campaign.is_empty():
+		var d := district_by_id(Growth.campaign["district"])
+		if not d.is_empty():
+			_draw_flag(_rect(d["rect"]).get_center())
+
+
+func _draw_flag(at: Vector2) -> void:
+	## A red flag marks where the current campaign is being fought.
+	draw_line(at + Vector2(0, 30), at + Vector2(0, -60), Color("#2a2420"), 6.0)
+	draw_colored_polygon(PackedVector2Array([at + Vector2(3, -60), at + Vector2(60, -46), at + Vector2(3, -30)]), Color("#d4302a"))
+	draw_circle(at + Vector2(0, 30), 10, Color("#2a2420"))
+	draw_string(ThemeDB.fallback_font, at + Vector2(-80, 60), "CAMPAIGN", HORIZONTAL_ALIGNMENT_CENTER, 160, 22, Color("#ffd2c8"))
+
+
+func district_centre(id: String) -> Vector2:
+	var d := district_by_id(id)
+	return _rect(d["rect"]).get_center() if not d.is_empty() else Vector2.ZERO
 
 
 func _rect(a: Array) -> Rect2:

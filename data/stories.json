@@ -1,0 +1,185 @@
+[
+ {
+  "id": "rent_rise",
+  "title": "{first}'s rent",
+  "text": "{first}'s landlord is putting the rent up by \u00a380 a month. They're thinking about moving out of town, which would mean leaving the party.",
+  "choices": [
+   {
+    "label": "Help them write to the landlord (2 hours)",
+    "hours": 2,
+    "commitment": 25,
+    "support": 1,
+    "result": "The letter worked: the rise is smaller. {first} won't forget you helped."
+   },
+   {
+    "label": "Lend them \u00a310 from the treasury",
+    "money": -10,
+    "commitment": 15,
+    "result": "{first} is grateful and stays put for now."
+   },
+   {
+    "label": "Not now",
+    "commitment": -20,
+    "result": "{first} says they understand, but they sound let down."
+   }
+  ]
+ },
+ {
+  "id": "exams",
+  "layer": "student",
+  "title": "{first}'s exams",
+  "text": "{first} has exams coming up and is stressed. They want to step back from party work for a while.",
+  "choices": [
+   {
+    "label": "Tell them to rest; the party will be here",
+    "commitment": 12,
+    "rest_days": 5,
+    "result": "{first} takes five days off party work and thanks you for understanding."
+   },
+   {
+    "label": "Ask them to keep going",
+    "commitment": -15,
+    "result": "{first} keeps going, but they're exhausted and a little resentful."
+   }
+  ]
+ },
+ {
+  "id": "hours_cut",
+  "layer": "service",
+  "title": "{first}'s hours",
+  "text": "{first}'s manager has cut their hours at work without warning. Money is going to be tight this month.",
+  "choices": [
+   {
+    "label": "Collect a hardship fund (\u00a315)",
+    "money": -15,
+    "commitment": 30,
+    "result": "The branch chips in. {first} says it's the first time a group has had their back."
+   },
+   {
+    "label": "Make it a campaign",
+    "campaign_topic": "wages",
+    "commitment": 15,
+    "result": "You take the fight to the workplace. Others there are watching."
+   },
+   {
+    "label": "Say you're sorry to hear it",
+    "commitment": -8,
+    "result": "{first} nods. It doesn't pay the bills."
+   }
+  ]
+ },
+ {
+  "id": "first_talk",
+  "title": "{first} wants to speak",
+  "text": "{first} wants to give a short talk at the next reading group, but they're nervous.",
+  "choices": [
+   {
+    "label": "Help them prepare (1 hour)",
+    "hours": 1,
+    "commitment": 10,
+    "stats": {
+     "speaking": 1
+    },
+    "result": "{first} gives a good talk. Their speaking improves."
+   },
+   {
+    "label": "Maybe next time",
+    "commitment": -5,
+    "result": "{first} looks disappointed."
+   }
+  ]
+ },
+ {
+  "id": "parents",
+  "title": "{first}'s family",
+  "text": "{first}'s family think the party is a waste of time and keep telling them to quit.",
+  "choices": [
+   {
+    "label": "Talk it through with them (1 hour)",
+    "hours": 1,
+    "commitment": 15,
+    "result": "{first} feels more sure about why they joined."
+   },
+   {
+    "label": "Leave it to them",
+    "commitment": -10,
+    "result": "{first} goes quiet for a while."
+   }
+  ]
+ },
+ {
+  "id": "friend",
+  "title": "{first}'s friend",
+  "text": "{first} says a friend of theirs has been asking about the party and would like to meet you.",
+  "choices": [
+   {
+    "label": "Arrange to meet",
+    "contact": true,
+    "commitment": 5,
+    "result": "{first}'s friend is now out and about in {district}. They seem keen."
+   },
+   {
+    "label": "Not now",
+    "result": "Maybe another time."
+   }
+  ]
+ },
+ {
+  "id": "poster_idea",
+  "title": "{first}'s poster idea",
+  "text": "{first} has an idea for a poster and wants to try designing one.",
+  "choices": [
+   {
+    "label": "Encourage them",
+    "commitment": 10,
+    "stats": {
+     "charisma": 1
+    },
+    "result": "{first} gains confidence. Their charisma improves."
+   },
+   {
+    "label": "Stick with the usual designs",
+    "commitment": -5,
+    "result": "{first} shrugs."
+   }
+  ]
+ },
+ {
+  "id": "burnout",
+  "title": "{first} is tired",
+  "text": "{first} has been doing a lot for the party and seems worn out.",
+  "choices": [
+   {
+    "label": "Take them for a drink (\u00a35, 2 hours)",
+    "money": -5,
+    "hours": 2,
+    "commitment": 20,
+    "result": "A good evening. {first} feels valued."
+   },
+   {
+    "label": "Thank them and move on",
+    "commitment": -6,
+    "result": "{first} manages a smile."
+   }
+  ]
+ },
+ {
+  "id": "drifting",
+  "drifting": true,
+  "title": "{first} is drifting away",
+  "text": "{first} has stopped replying in the group chat and missed the last meetings. If nothing changes, they'll quit.",
+  "choices": [
+   {
+    "label": "Visit them for a proper chat (2 hours)",
+    "hours": 2,
+    "commitment": 30,
+    "result": "You talk for hours. {first} is back on board."
+   },
+   {
+    "label": "Let them go if they want",
+    "commitment": -10,
+    "result": "{first} drifts further away."
+   }
+  ]
+ }
+]

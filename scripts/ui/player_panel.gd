@@ -98,6 +98,20 @@ func _perks() -> void:
 
 
 func _goals() -> void:
+	content.add_child(UiKit.label("Growing the party", 26, UiKit.RED.lightened(0.3)))
+	for u in Data.unlocks:
+		var unlock: Dictionary = u
+		var done := Growth.is_unlocked(unlock["id"])
+		var col := UiKit.card_column(content)
+		var need := "%d members" % int(unlock.get("members", 0))
+		if int(unlock.get("red_districts", 0)) > 0:
+			need += " and %d red districts" % int(unlock["red_districts"])
+		col.add_child(UiKit.label(unlock["name"] + (" (unlocked)" if done else " · at " + need), 24, UiKit.GOOD if done else UiKit.INK))
+		col.add_child(UiKit.label(unlock["description"], 20, UiKit.QUIET))
+		if not done:
+			col.add_child(UiKit.progress(minf(float(Game.members().size()) / maxf(1.0, float(unlock.get("members", 1))), 1.0), 14))
+			break
+	content.add_child(UiKit.label("Party goals", 26, UiKit.RED.lightened(0.3)))
 	for g in Data.goals:
 		var goal: Dictionary = g
 		var done: bool = goal["id"] in Game.goals_done

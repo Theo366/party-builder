@@ -20,10 +20,9 @@ func _ready() -> void:
 	city.setup(Data.city_map)
 
 	for r in Data.residents:
-		var node: Node2D = Resident.new()
-		add_child(node)
-		node.setup(r, city.district_by_id(r["district"]), city)
-		residents.append(node)
+		_spawn_resident(r)
+	Growth.resident_added.connect(_spawn_resident)
+	Growth.residents_removed.connect(_remove_missing_residents)
 
 	player = Player.new()
 	add_child(player)
@@ -49,6 +48,8 @@ func _ready() -> void:
 	hud.organise.pick_area_requested.connect(_start_picking_area)
 	hud.area_bar.confirmed.connect(_on_area_confirmed)
 	hud.area_bar.cancelled.connect(_stop_picking_area)
+	Game.recruited.connect(_on_recruited)
+	hud.report_shown.connect(_support_pops)
 
 	if not Game.has_started:
 		hud.start.open_choice()
@@ -69,6 +70,7 @@ func _process(_delta: float) -> void:
 		player.visible = true
 		player.position = city.walk.nearest_walkable(city.player_home_door() + Vector2(0, 20))
 		hud.show_notice("Good morning. " + Game.clock_text())
+
 
 
 func _on_arrived_home() -> void:
@@ -138,6 +140,95 @@ func float_text(over: Node2D, text: String) -> void:
 	var tween := create_tween()
 	tween.tween_property(label, "position:y", label.position.y - 50.0, 1.8)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, 1.8).set_delay(0.6)
+	tween.tween_callback(label.queue_free)
+
+
+func _spawn_resident(r: Dictionary) -> void:
+	var node: Node2D = Resident.new()
+	add_child(node)
+	node.setup(r, city.district_by_id(r["district"]), city)
+	residents.append(node)
+	if player:
+		move_child(player, -1)
+
+
+func _remove_missing_residents() -> void:
+	var kept := []
+	for r in residents:
+		if Data.residents_by_id.has(r.data["id"]):
+			kept.append(r)
+		else:
+			r.queue_free()
+	residents = kept
+
+
+func _on_recruited(resident_id: String, by: String) -> void:
+	## Celebrate the people you win over yourself; comrades' recruits go in the morning report.
+	for r in residents:
+		if r.data["id"] == resident_id:
+			r.refresh()
+			if by == "":
+				_confetti(r.position + Vector2(0, -20))
+	if by == "":
+		hud.fanfare("New comrade!", Data.residents_by_id[resident_id]["name"] + " joins the party", "recruit")
+		var cam: Camera2D = player.get_child(0)
+		var t := create_tween()
+		t.tween_property(cam, "zoom", Vector2(1.12, 1.12), 0.12)
+		t.tween_property(cam, "zoom", Vector2.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _confetti(at: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.position = at
+	p.amount = 60
+	p.lifetime = 1.4
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.direction = Vector2(0, -1)
+	p.spread = 70.0
+	p.initial_velocity_min = 180.0
+	p.initial_velocity_max = 380.0
+	p.gravity = Vector2(0, 520)
+	p.scale_amount_min = 4.0
+	p.scale_amount_max = 8.0
+	p.angular_velocity_min = -360.0
+	p.angular_velocity_max = 360.0
+	var g := Gradient.new()
+	g.set_color(0, Color("#d4302a"))
+	g.add_point(0.5, Color("#ffcf6b"))
+	g.set_color(g.get_point_count() - 1, Color("#f2ead8"))
+	p.color_initial_ramp = g
+	p.z_index = 20
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(2.0).timeout.connect(p.queue_free)
+
+
+func _support_pops(changes: Dictionary) -> void:
+	## Overnight support changes float up over each district.
+	for id in changes:
+		var delta := float(changes[id])
+		if absf(delta) < 0.1:
+			continue
+		var at: Vector2 = city.district_centre(id)
+		float_text_at(at, "%+.1f%% support" % delta, Color("#ff8a7a") if delta > 0 else Color("#9a9a9a"))
+
+
+func float_text_at(at: Vector2, text: String, colour: Color = Color("#f2ead8")) -> void:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 30)
+	label.add_theme_color_override("font_color", colour)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 8)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.custom_minimum_size = Vector2(320, 0)
+	label.position = at + Vector2(-160, -20)
+	label.z_index = 10
+	add_child(label)
+	var tween := create_tween()
+	tween.tween_property(label, "position:y", label.position.y - 80.0, 3.0)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 3.0).set_delay(1.5)
 	tween.tween_callback(label.queue_free)
 
 

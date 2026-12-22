@@ -14,7 +14,7 @@ Click on the map to walk. Click a person to walk up and talk to them. The menu b
 ## What works so far
 
 - Simplified central Cambridge: districts, roads, the river with bridges, buildings with doors, your flat (red door).
-- You can't walk through buildings or water. Tapping finds a path around them; the joystick (Settings) steers directly. Movement speeds up gradually and slows down faster, like a bike.
+- You can't walk through buildings or water. Tapping finds a path around them; the joystick (Settings) steers directly. You move at full speed straight away (set `ramping` in `config.json` to bring back bike-like speeding up).
 - 30 residents with homes and daily routines: they leave home in the morning, stand outside, walk the streets, visit buildings, and head home between 18:00 and 22:30.
 - At 22:00 you walk home and the night fast-forwards to 07:00.
 - Conversations: see someone's interest first, then talk (red X to stop). Some people refuse to talk, less often with more charisma. Someone who turns you down won't be asked again for a day.
@@ -24,7 +24,14 @@ Click on the map to walk. Click a person to walk up and talk to them. The menu b
 - Postering: design, print, tap an area. Daytime risks a police fine. Posters win over residents nearby and get torn down over time.
 - New recruits pay their first month up front; fees then arrive each month.
 - You page: stats, a skill tree (points from recruits and books), perks, and party goals. Goals give money and perk choices.
-- Settings: controls, test speed, new run.
+- Growth:
+  - Every district has a support level. The map turns red as it grows, with milestones at 10%, 25% and 50% (a red district). Support fades slowly unless you keep it up, makes people warmer, and brings new people onto the map.
+  - Comrades work on their own once picked for a job in Party > Tasks: street stalls, recruiting friends (needs charisma 2) and paper sales. Results arrive in a morning report.
+  - Local campaigns: race a fictional rival group to a target before the deadline. Talk to people there, put up posters on the topic, run stalls, collect signatures or hold a rally.
+  - Unlocks as the party grows: stalls, comrade recruiting, campaigns, an office (rent), the party paper, hospital workers, rallies, transport workers, and the end goal (25 members and 3 red districts).
+  - Comrades have commitment. Personal stories ask for your help; how you answer changes their commitment, and comrades who drift too far leave.
+- Juice: banners for new comrades and unlocks, confetti, money popping up, sound effects made in code.
+- Settings: controls, sound, test speed, new run.
 
 ## Where to edit content (no code needed)
 
@@ -39,6 +46,11 @@ Everything lives in `data/`, as plain text JSON files. Open them in any text edi
 | `map_cambridge.json` | The map: districts, river, roads, landmarks, where you start |
 | `layers.json` | Layers, including when each is free for reading groups |
 | `perks.json`, `skill_tree.json`, `goals.json`, `tasks.json` | Perks and their effects, the skill tree, party goals and their rewards, assignable tasks |
+| `growth.json` | Every growth number: support gains and decay, what comrades achieve on jobs, commitment, new people, campaigns, rallies, stories |
+| `unlocks.json` | What unlocks at which party size |
+| `campaigns.json` | Local campaigns: district, topic, target, days, rival group, rewards and the text when you win or lose |
+| `stories.json` | Comrades' personal stories and the choices you can make. `{first}` is replaced by their first name |
+| `names.json` | Names and jobs for new people who turn up |
 | `refusal_lines.json` | What people say when they won't talk |
 | `topics.json`, `skills.json` | The lists other files refer to by id |
 
@@ -47,9 +59,10 @@ After editing, press Play again. If a file has a typo, Godot's Output panel name
 ## Tests
 
 `godot --headless --path . -s tests/test_core.gd` checks the rules (recruiting odds, reading, fees, saving).
+`godot --headless --path . -s tests/test_growth.gd` checks support, comrade jobs, campaigns, unlocks, stories, and simulates a month.
 
 ## Project layout
 
-- `scripts/autoload/data.gd` loads the data files. `scripts/autoload/game.gd` holds the run: clock, money, members, saves.
+- `scripts/autoload/data.gd` loads the data files. `scripts/autoload/game.gd` holds the run: clock, money, members, saves. `scripts/autoload/growth.gd` runs support, comrade jobs, campaigns, unlocks and stories. `scripts/autoload/sfx.gd` makes the sounds.
 - `scripts/world/` draws the map, the player and residents.
 - `scripts/ui/` has the menus: conversation, books, party, settings, start.

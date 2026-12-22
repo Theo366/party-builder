@@ -13,6 +13,7 @@ func open_list() -> void:
 	var cfg := Game.poster_cfg()
 	content.add_child(UiKit.label("£%d in the treasury · %d posters in stock (room for %d) · %d up in the city" % [roundi(Game.money), Game.posters_in_stock(), Game.storage_capacity(), Game.posters_up.size()], 22, UiKit.QUIET))
 
+	_campaign_card()
 	var rg := UiKit.card_column(content)
 	rg.add_child(UiKit.label("Reading group", 26, UiKit.RED.lightened(0.3)))
 	for g in Game.scheduled_groups:
@@ -47,7 +48,89 @@ func open_list() -> void:
 			crew_names.append(m["name"].split(" ")[0])
 		po.add_child(UiKit.label("Crew: you" + (", " + ", ".join(crew_names) if not crew_names.is_empty() else "") + ". Change favourites in Party > Tasks.", 20, UiKit.QUIET))
 		po.add_child(UiKit.button("Go postering: pick an area on the map", _pick_area))
+	_growth_cards()
 	open_panel()
+
+
+# ---------------------------------------------------------------- campaigns, office, rallies
+
+func _campaign_card() -> void:
+	var c := Growth.campaign_data()
+	if not Growth.is_unlocked("campaigns"):
+		return
+	var col := UiKit.card_column(content)
+	if c.is_empty():
+		col.add_child(UiKit.label("Campaigns", 26, UiKit.RED.lightened(0.3)))
+		col.add_child(UiKit.label("No campaign right now. A new local fight will come up in a few days.", 20, UiKit.QUIET))
+		return
+	col.add_child(UiKit.label("Campaign: " + c["name"], 26, UiKit.RED.lightened(0.3)))
+	col.add_child(UiKit.label(c["description"], 20))
+	var target := float(c["target"])
+	col.add_child(UiKit.label("You: %d / %d" % [roundi(float(Growth.campaign["pressure"])), roundi(target)], 20, UiKit.GOOD))
+	col.add_child(UiKit.progress(float(Growth.campaign["pressure"]) / target, 16))
+	col.add_child(UiKit.label("%s: %d / %d" % [String(c["rival"]).capitalize(), roundi(float(Growth.campaign["rival"])), roundi(target)], 20, UiKit.QUIET))
+	var rb := UiKit.progress(float(Growth.campaign["rival"]) / target, 16)
+	rb.add_theme_stylebox_override("fill", UiKit.box(Color("#8a8076"), Color("#8a8076"), 0, 0))
+	col.add_child(rb)
+	var d: Dictionary = Game._district(c["district"])
+	col.add_child(UiKit.label("%d days left. Push it by talking to people in %s, posters on %s there, stalls and comrades living there." % [maxi(Growth.days_left(), 0), d.get("name", ""), Data.name_of(Data.topics, c["topic"])], 20, UiKit.QUIET))
+	col.add_child(UiKit.button("Collect signatures (%d hours)" % int(Data.growth["campaigns"]["petition_hours"]), _petition))
+
+
+func _petition() -> void:
+	var added := Growth.petition()
+	open_list()
+	Game.notice.emit("You collected signatures: +%d pressure." % roundi(added))
+
+
+func _growth_cards() -> void:
+	var office := Growth.unlock_by_id("office")
+	if Growth.is_unlocked("office"):
+		var col := UiKit.card_column(content)
+		col.add_child(UiKit.label(office["name"], 26, UiKit.RED.lightened(0.3)))
+		if "office" in Growth.purchased:
+			col.add_child(UiKit.label("You have an office. Rent is £%d a month." % int(office["monthly"]), 20, UiKit.GOOD))
+		else:
+			col.add_child(UiKit.label(office["description"], 20))
+			var b := UiKit.button("Rent it (£%d now, £%d a month)" % [int(office["cost"]), int(office["monthly"])], _buy_office)
+			b.disabled = Game.money < float(office["cost"])
+			col.add_child(b)
+	if Growth.is_unlocked("rally"):
+		var col := UiKit.card_column(content)
+		col.add_child(UiKit.label("Rally", 26, UiKit.RED.lightened(0.3)))
+		var why := Growth.rally_block_reason()
+		if why != "":
+			col.add_child(UiKit.label(why + ".", 20, UiKit.QUIET))
+		else:
+			col.add_child(UiKit.button("Hold a rally (£%d, %d hours)" % [int(Data.growth["rally"]["cost"]), int(Data.growth["rally"]["hours"])], _choose_rally))
+	var next := Growth.next_unlock()
+	if not next.is_empty():
+		content.add_child(UiKit.label("Next unlock: %s at %d members (you have %d)." % [next["name"], int(next.get("members", 0)), Game.members().size()], 20, UiKit.QUIET))
+
+
+func _buy_office() -> void:
+	var why := Growth.buy("office")
+	if why == "":
+		Sfx.play("unlock")
+		Game.notice.emit("You rented an office. Room for more posters, and reading groups bond people more.")
+	open_list()
+
+
+func _choose_rally() -> void:
+	set_title("Where?")
+	UiKit.clear(content)
+	content.add_child(UiKit.label("A rally gives a big boost where you hold it and a little everywhere else. Districts with more far-right support are more likely to see a counter-protest.", 20, UiKit.QUIET))
+	for d in Data.city_map.get("districts", []):
+		var district: Dictionary = d
+		var tag := " (campaign)" if not Growth.campaign.is_empty() and Growth.campaign["district"] == district["id"] else ""
+		content.add_child(UiKit.button("%s · %d%%%s" % [district["name"], roundi(Growth.support_of(district["id"])), tag], _rally.bind(district["id"])))
+	content.add_child(UiKit.button("Back", open_list))
+
+
+func _rally(district_id: String) -> void:
+	var text := Growth.hold_rally(district_id)
+	close_panel()
+	get_parent().get_parent().fanfare("Rally!", text)
 
 
 # ---------------------------------------------------------------- reading groups

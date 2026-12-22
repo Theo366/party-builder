@@ -56,5 +56,93 @@
     "schedule_note": "Work shifts in the day; free in the evenings and weekend afternoons.",
     "availability": 0.45,
     "_availability_about": "Even in their free hours, a comrade only has time for a given slot this share of the time."
+  },
+  {
+    "id": "health",
+    "name": "Hospital worker",
+    "colour": "#7ab7d9",
+    "description": "Shift workers at Addenbrooke's. Hard to reach and tired, but they know exactly what's wrong and pay more.",
+    "fee_range": [
+      5,
+      9
+    ],
+    "free_hours": {
+      "weekday": [
+        [
+          15,
+          17
+        ],
+        [
+          20,
+          22
+        ]
+      ],
+      "weekend": [
+        [
+          10,
+          13
+        ],
+        [
+          19,
+          22
+        ]
+      ]
+    },
+    "schedule_note": "Long shifts; free some afternoons and late evenings.",
+    "availability": 0.35,
+    "home_districts": [
+      "market",
+      "castle",
+      "newnham",
+      "downing"
+    ],
+    "topics": [
+      "nhs",
+      "wages",
+      "housing"
+    ],
+    "start_interest_shift": -8
+  },
+  {
+    "id": "transport",
+    "name": "Transport worker",
+    "colour": "#a88ad9",
+    "description": "Drivers and riders who keep the city moving. Scattered across town, but well organised once they join.",
+    "fee_range": [
+      4,
+      8
+    ],
+    "free_hours": {
+      "weekday": [
+        [
+          14,
+          16
+        ],
+        [
+          20,
+          22
+        ]
+      ],
+      "weekend": [
+        [
+          12,
+          16
+        ]
+      ]
+    },
+    "schedule_note": "Early starts; free mid-afternoon and late evening.",
+    "availability": 0.4,
+    "home_districts": [
+      "castle",
+      "market",
+      "west",
+      "newnham"
+    ],
+    "topics": [
+      "wages",
+      "climate",
+      "democracy"
+    ],
+    "start_interest_shift": -4
   }
 ]

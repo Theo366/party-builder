@@ -1,5 +1,30 @@
 [
   {
+    "id": "stall",
+    "name": "Street stall",
+    "skill": "flyering",
+    "max": 4,
+    "requires_unlock": "stall",
+    "description": "Runs a stall in their home district every day: more support there, and now and then a new person to talk to."
+  },
+  {
+    "id": "recruiting",
+    "name": "Recruit friends",
+    "skill": "speech_writing",
+    "max": 6,
+    "requires_unlock": "recruiting",
+    "min_charisma": 2,
+    "description": "Talks to people in their district every day and sometimes signs them up. Needs charisma 2 or more."
+  },
+  {
+    "id": "paper_sales",
+    "name": "Paper sales",
+    "skill": "paper_sales",
+    "max": 4,
+    "requires_unlock": "newspaper",
+    "description": "Sells the party paper every day for money and support."
+  },
+  {
     "id": "poster_design",
     "name": "Design posters",
     "skill": "poster_design",

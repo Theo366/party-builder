@@ -58,6 +58,7 @@ static func button(text: String, on_press: Callable) -> Button:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(0, 88)
+	b.pressed.connect(func(): Sfx.play("click"))
 	b.pressed.connect(on_press)
 	return b
 

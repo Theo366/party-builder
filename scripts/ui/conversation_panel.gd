@@ -52,6 +52,7 @@ func _start_conversation() -> void:
 	questions = Game.pick_questions(resident.data)
 	index = 0
 	Game.mark_talked(resident.data["id"])
+	Growth.on_conversation(resident.data["id"])
 	_show_question()
 
 
@@ -75,7 +76,12 @@ func _on_answer(answer: Dictionary) -> void:
 	content.add_child(UiKit.label("“%s”" % answer.get("reaction", "..."), 30))
 	var change := roundi(interest - before)
 	var colour := UiKit.GOOD if change >= 0 else UiKit.BAD
-	content.add_child(UiKit.label("%+d%% interest" % change, 26, colour))
+	var pop := UiKit.label("%+d%% interest" % change, 34, colour)
+	content.add_child(pop)
+	pop.pivot_offset = Vector2(120, 20)
+	pop.scale = Vector2(1.4, 1.4)
+	create_tween().tween_property(pop, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
+	Sfx.play("good" if change >= 0 else "bad")
 	index += 1
 	if index < questions.size():
 		content.add_child(UiKit.button("Continue", _show_question))
@@ -93,6 +99,7 @@ func _ask_to_join() -> void:
 		content.add_child(UiKit.label("Skill: %s. Monthly fee: £%d. Lives at %s." % [Data.name_of(Data.skills, d["skill"]), d["fee"], d["home"]], 24))
 	else:
 		Game.start_cooldown(d["id"])
+		Sfx.play("fail")
 		content.add_child(UiKit.label("%s isn't ready to join yet." % d["name"], 32, UiKit.BAD))
 		content.add_child(UiKit.label("Their interest stays at %d%%. They won't want to be asked again for a day." % roundi(interest), 24, UiKit.QUIET))
 
@@ -103,6 +110,7 @@ func _show_member_card() -> void:
 	content.add_child(UiKit.label("Comrade", 26, UiKit.GOOD))
 	content.add_child(UiKit.label("Skill: " + Data.name_of(Data.skills, d["skill"]), 26))
 	content.add_child(UiKit.label("Monthly fee: £%d" % d["fee"], 26))
+	content.add_child(UiKit.label("Commitment: %d%%" % roundi(Growth.commitment_of(d["id"])), 26, UiKit.GOOD if Growth.commitment_of(d["id"]) >= 25 else UiKit.BAD))
 	content.add_child(UiKit.label("Home: %s (stores %d items)" % [d["home"], d["storage"]], 26))
 	var s: Dictionary = Game.member_stats(d["id"])
 	content.add_child(UiKit.label("Charisma %d · Speaking %d · Organisation %d" % [s["charisma"], s["speaking"], s["organisation"]], 26))

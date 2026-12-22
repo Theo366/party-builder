@@ -15,11 +15,14 @@ func open_list() -> void:
 
 func _render() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.tabs([["comrades", "Comrades"], ["tasks", "Tasks"]], _tab, _switch))
-	if _tab == "comrades":
-		_comrades()
-	else:
-		_tasks()
+	content.add_child(UiKit.tabs([["comrades", "Comrades"], ["tasks", "Tasks"], ["districts", "Districts"]], _tab, _switch))
+	match _tab:
+		"comrades":
+			_comrades()
+		"tasks":
+			_tasks()
+		"districts":
+			_districts()
 
 
 func _switch(tab: String) -> void:
@@ -52,6 +55,19 @@ func _comrades() -> void:
 		col.add_child(top)
 		col.add_child(UiKit.label("%s · %s" % [Data.name_of(Data.skills, m["skill"]), m["job"]], 20, UiKit.QUIET))
 		col.add_child(StatIcon.stat_row(Game.member_stats(m["id"]), 22))
+		var c := Growth.commitment_of(m["id"])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var cl := UiKit.label("Commitment %d%%" % roundi(c), 18, UiKit.QUIET if c >= 25 else UiKit.BAD)
+		cl.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(cl)
+		var bar := UiKit.progress(c / 100.0, 12)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if c < 25:
+			bar.add_theme_stylebox_override("fill", UiKit.box(UiKit.BAD, UiKit.BAD, 0, 0))
+		row.add_child(bar)
+		col.add_child(row)
 
 
 func _tasks() -> void:
@@ -64,13 +80,21 @@ func _tasks() -> void:
 		var col := UiKit.card_column(content)
 		col.add_child(UiKit.label(task["name"], 26, UiKit.RED.lightened(0.3)))
 		col.add_child(UiKit.label(task["description"], 20, UiKit.QUIET))
+		if not Growth.task_available(task):
+			var u := Growth.unlock_by_id(task["requires_unlock"])
+			col.add_child(UiKit.label("Unlocks at %d members (you have %d)." % [int(u.get("members", 0)), Game.members().size()], 20, UiKit.BAD))
+			continue
 		var picked: Array = Game.assignments.get(task["id"], [])
 		for m in Game.members():
 			var member: Dictionary = m
+			var why := Growth.can_do_task(member, task)
 			var on: bool = member["id"] in picked
 			var skilled: bool = member["skill"] == task["skill"]
 			var text := "%s%s%s · done %d times" % ["[x] " if on else "[  ] ", member["name"], " (skilled)" if skilled else "", Game.task_xp(member["id"], task["id"])]
+			if why != "":
+				text = "%s · %s" % [member["name"], why]
 			var b := UiKit.button(text, _toggle.bind(task["id"], member["id"]))
+			b.disabled = why != "" and not on
 			b.custom_minimum_size = Vector2(0, 64)
 			b.add_theme_font_size_override("font_size", 22)
 			if on:
@@ -81,3 +105,38 @@ func _tasks() -> void:
 func _toggle(task_id: String, resident_id: String) -> void:
 	Game.toggle_assignment(task_id, resident_id)
 	_render()
+
+
+func _districts() -> void:
+	content.add_child(UiKit.label("Support is the share of people in a district who back the party. It grows with posters, stalls, conversations, comrades living there and campaigns, and slowly fades if you stop. Higher support makes people warmer and new people turn up.", 20, UiKit.QUIET))
+	var marks: Array = Data.growth["support"]["milestones"]
+	var names: Array = []
+	for m in marks:
+		names.append("%s at %d%%" % [m["name"], int(m["at"])])
+	content.add_child(UiKit.label("Milestones: " + ", ".join(names) + ".", 20, UiKit.QUIET))
+	var ds: Array = Data.city_map.get("districts", []).duplicate()
+	ds.sort_custom(func(a, b): return Growth.support_of(a["id"]) > Growth.support_of(b["id"]))
+	for d in ds:
+		var col := UiKit.card_column(content)
+		var top := HBoxContainer.new()
+		var name := UiKit.label(d["name"], 24)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(name)
+		var sup := Growth.support_of(d["id"])
+		var pct := UiKit.label("%d%%" % roundi(sup), 24, UiKit.RED.lightened(0.3) if sup >= 10 else UiKit.QUIET)
+		pct.autowrap_mode = TextServer.AUTOWRAP_OFF
+		top.add_child(pct)
+		col.add_child(top)
+		col.add_child(UiKit.progress(sup / 100.0, 14))
+		var bits: Array = []
+		var m := Growth.milestone_name(d["id"])
+		if m != "":
+			bits.append(m)
+		var living := 0
+		for mem in Game.members():
+			if mem["district"] == d["id"]:
+				living += 1
+		bits.append("1 comrade lives here" if living == 1 else "%d comrades live here" % living)
+		if not Growth.campaign.is_empty() and Growth.campaign["district"] == d["id"]:
+			bits.append("campaign running")
+		col.add_child(UiKit.label(" · ".join(bits), 18, UiKit.QUIET))

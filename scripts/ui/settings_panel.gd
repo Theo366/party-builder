@@ -11,6 +11,7 @@ func open_list() -> void:
 	content.add_child(UiKit.label("Moving around", 26, UiKit.QUIET))
 	var mode_text := "Tap to walk (change to joystick)" if Game.control_mode == "tap" else "Joystick (change to tap to walk)"
 	content.add_child(UiKit.button(mode_text, _toggle_controls))
+	content.add_child(UiKit.button("Sound: on (turn off)" if Sfx.enabled else "Sound: off (turn on)", _toggle_sound))
 	content.add_child(UiKit.label("Test speed: the clock runs %dx faster. For playtesting only." % roundi(Game.current_speed()), 26, UiKit.QUIET))
 	content.add_child(UiKit.button("Change test speed", _cycle_speed))
 	content.add_child(UiKit.button("Start a new run", _confirm_new_run))
@@ -21,6 +22,11 @@ func _toggle_controls() -> void:
 	Game.control_mode = "joystick" if Game.control_mode == "tap" else "tap"
 	Game.save_game()
 	controls_changed.emit()
+	open_list()
+
+
+func _toggle_sound() -> void:
+	Sfx.set_enabled(not Sfx.enabled)
 	open_list()
 
 

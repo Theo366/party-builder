@@ -13,7 +13,9 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 Data="*res://scripts/autoload/data.gd"
+Growth="*res://scripts/autoload/growth.gd"
 Game="*res://scripts/autoload/game.gd"
+Sfx="*res://scripts/autoload/sfx.gd"
 
 [display]
 

@@ -9,6 +9,7 @@ signal player_changed
 signal posters_changed
 signal perk_choice_ready
 signal notice(text: String)
+signal recruited(resident_id: String, by: String)   # by: "" when you recruited them
 
 const SAVE_PATH := "user://save_slot_1.json"
 const STAT_NAMES := {"charisma": "Charisma", "speaking": "Speaking", "organisation": "Organisation"}
@@ -61,11 +62,10 @@ func reset_state(starting_perk: String) -> void:
 		"reading_cooldown_until": -1.0,
 		"fee": int(cfg.get("player_fee", 5)),
 	}
+	Growth.reset()
 	resident_state = {}
 	for r in Data.residents:
-		resident_state[r["id"]] = {"interest": float(r["interest"]), "member": false, "last_talk_day": -1,
-			"cooldown_until": -1.0, "refused_until": -1.0, "stats": r["stats"].duplicate(),
-			"books_read": [], "task_xp": {}}
+		add_resident_state(r)
 	designs = []
 	posters_up = []
 	scheduled_groups = []
@@ -81,6 +81,13 @@ func reset_state(starting_perk: String) -> void:
 	_last_month_index = _month_index()
 	_last_autosave_hour = 0
 	_emit_all()
+
+
+func add_resident_state(r: Dictionary) -> void:
+	resident_state[r["id"]] = {"interest": float(r["interest"]), "member": false, "last_talk_day": -1,
+		"cooldown_until": -1.0, "refused_until": -1.0, "stats": r["stats"].duplicate(),
+		"books_read": [], "task_xp": {}, "commitment": 0.0, "joined_day": -1, "stories_seen": [],
+		"resting_until_day": -1}
 
 
 func start_new_run(starting_perk: String) -> void:
@@ -200,6 +207,8 @@ func _effect_sources() -> Array:
 	for id in player.get("skills", []):
 		if Data.skill_tree_by_id.has(id):
 			out.append(Data.skill_tree_by_id[id].get("effects", {}))
+	for u in Growth.purchased_unlocks():
+		out.append(u.get("effects", {}))
 	return out
 
 
@@ -236,9 +245,13 @@ func monthly_income() -> int:
 
 func _collect_fees() -> void:
 	var income := monthly_income()
-	money += income
+	var costs := Growth.monthly_costs()
+	money += income - costs
 	money_changed.emit()
-	notice.emit("New month: members paid £%d in fees." % income)
+	var text := "New month: members paid £%d in fees." % income
+	if costs > 0:
+		text += " Rent: £%d." % costs
+	notice.emit(text)
 	check_goals()
 
 
@@ -246,17 +259,33 @@ func is_member(resident_id: String) -> bool:
 	return resident_state[resident_id]["member"]
 
 
-func recruit(resident_id: String) -> void:
+func recruit(resident_id: String, by: String = "") -> void:
 	## New comrades pay their first month up front; after that fees come each month.
 	var r: Dictionary = Data.residents_by_id[resident_id]
-	resident_state[resident_id]["member"] = true
+	var st: Dictionary = resident_state[resident_id]
+	st["member"] = true
+	st["joined_day"] = day_number()
+	var c: Dictionary = Data.growth["commitment"]
+	st["commitment"] = float(c["start_if_recruited_by_comrade"] if by != "" else c["start"])
 	money += float(r["fee"])
 	player["skill_points"] = int(player["skill_points"]) + int(Data.config["skill_points"]["per_recruit"])
 	money_changed.emit()
 	members_changed.emit()
 	player_changed.emit()
+	recruited.emit(resident_id, by)
 	check_goals()
+	Growth.check_unlocks()
 	save_game()
+
+
+func leave_party(resident_id: String) -> void:
+	var st: Dictionary = resident_state[resident_id]
+	st["member"] = false
+	st["interest"] = float(Data.growth["commitment"]["interest_after_leaving"])
+	st["cooldown_until"] = game_minutes + 24.0 * 60.0 * 5.0
+	for task_id in assignments:
+		assignments[task_id].erase(resident_id)
+	members_changed.emit()
 
 
 # ================================================================ reading
@@ -417,6 +446,7 @@ func _hold_group(book: Dictionary, minute: float) -> void:
 		if not is_free(m, minute):
 			continue
 		came += 1
+		Growth.on_reading_group(m["id"])
 		var st: Dictionary = resident_state[m["id"]]
 		if book["id"] in st["books_read"]:
 			continue
@@ -494,8 +524,11 @@ func refusal_chance() -> float:
 
 
 func roll_refusal(resident_id: String) -> bool:
-	## Some people just won't stop. More charisma, fewer refusals.
-	if _rng.randf() < refusal_chance():
+	## Some people just won't stop. More charisma, fewer refusals; districts that know
+	## the party refuse less.
+	var d: String = Data.residents_by_id[resident_id]["district"]
+	var cut := Growth.support_of(d) / 100.0 * float(Data.growth["support"]["refusal_reduction_at_full_support"])
+	if _rng.randf() < refusal_chance() * (1.0 - cut):
 		resident_state[resident_id]["refused_until"] = game_minutes + float(Data.config["refusal"]["retry_after_hours"]) * 60.0
 		return true
 	return false
@@ -598,7 +631,7 @@ func storage_capacity() -> int:
 	var total := int(Data.config.get("player_storage", 10))
 	for m in members():
 		total += int(m["storage"])
-	return total
+	return total + int(effect_sum("storage_bonus"))
 
 
 func posters_in_stock() -> int:
@@ -716,6 +749,11 @@ func go_postering(centre: Vector2, district: Dictionary) -> Dictionary:
 
 
 func _new_day(day: int) -> void:
+	_posters_overnight(day)
+	Growth.new_day(day)
+
+
+func _posters_overnight(day: int) -> void:
 	## Overnight: posters older than a day may be torn down; the rest win people over.
 	if posters_up.is_empty():
 		return
@@ -745,7 +783,7 @@ func _new_day(day: int) -> void:
 		var st: Dictionary = resident_state[id]
 		st["interest"] = minf(float(st["interest"]) + minf(boosts[id], float(cfg["max_daily_boost"])), max_interest)
 	if torn > 0:
-		notice.emit("Overnight, %d of your posters were torn down. %d still up." % [torn, posters_up.size()])
+		Growth.add_report("%d of your posters were torn down. %d still up." % [torn, posters_up.size()], "bad")
 	posters_changed.emit()
 
 
@@ -845,7 +883,7 @@ func learn_skill(skill: Dictionary) -> void:
 
 func save_game() -> void:
 	var data := {
-		"version": 3,
+		"version": 4,
 		"has_started": has_started,
 		"game_minutes": game_minutes,
 		"money": money,
@@ -860,6 +898,7 @@ func save_game() -> void:
 		"counters": counters,
 		"goals_done": goals_done,
 		"pending_perk_choices": pending_perk_choices,
+		"growth": Growth.to_save(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -886,6 +925,7 @@ func load_game() -> bool:
 	counters.merge(parsed.get("counters", {}), true)
 	goals_done = parsed.get("goals_done", [])
 	pending_perk_choices = int(parsed.get("pending_perk_choices", 0))
+	Growth.from_save(parsed.get("growth", {}))
 	var saved: Dictionary = parsed.get("resident_state", {})
 	for id in saved:
 		if resident_state.has(id):

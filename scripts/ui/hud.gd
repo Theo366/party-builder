@@ -5,6 +5,7 @@ extends CanvasLayer
 const UiKit = preload("res://scripts/ui/ui_kit.gd")
 
 signal joystick_moved(vector: Vector2)
+signal report_shown(support_changes: Dictionary)
 
 var root := Control.new()
 var clock_label: Label
@@ -23,6 +24,17 @@ var perk_choice: PanelContainer
 var reading_bar: ProgressBar
 var reading_label: Label
 var area_bar: PanelContainer
+var report: PanelContainer
+var story: PanelContainer
+var campaign_chip: Button
+var campaign_label: Label
+var campaign_you: ProgressBar
+var campaign_rival: ProgressBar
+var _banner: PanelContainer
+var _banner_title: Label
+var _banner_text: Label
+var _banner_tween: Tween
+var _last_money := 0.0
 
 
 func _ready() -> void:
@@ -35,6 +47,8 @@ func _ready() -> void:
 	_build_corner_buttons()
 	_build_reading_bar()
 	_build_notice()
+	_build_campaign_chip()
+	_build_banner()
 	joystick = preload("res://scripts/ui/joystick.gd").new()
 	joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	joystick.position = Vector2(40, -300)
@@ -49,6 +63,13 @@ func _ready() -> void:
 	you = _add_panel("res://scripts/ui/player_panel.gd")
 	perk_choice = _add_panel("res://scripts/ui/perk_panel.gd")
 	area_bar = _add_panel("res://scripts/ui/area_bar.gd")
+	report = _add_panel("res://scripts/ui/report_panel.gd")
+	story = _add_panel("res://scripts/ui/story_panel.gd")
+	root.move_child(_banner, -1)
+	Game.money_changed.connect(_money_pop)
+	Growth.campaign_changed.connect(_refresh_campaign)
+	Growth.unlocked.connect(func(u): fanfare("Unlocked: " + u["name"], u["description"]))
+	_last_money = Game.money
 	settings.controls_changed.connect(refresh_controls)
 	Game.time_changed.connect(_refresh)
 	Game.money_changed.connect(_refresh)
@@ -57,10 +78,11 @@ func _ready() -> void:
 	Game.player_changed.connect(_refresh)
 	refresh_controls()
 	_refresh()
+	_refresh_campaign()
 
 
 func any_panel_open() -> bool:
-	for p in [conversation, books, party, settings, start, organise, you, perk_choice]:
+	for p in [conversation, books, party, settings, start, organise, you, perk_choice, report, story]:
 		if p.is_open():
 			return true
 	return false
@@ -93,9 +115,131 @@ func _refresh() -> void:
 
 
 func _process(_delta: float) -> void:
-	## Offer a perk choice as soon as nothing else is on screen.
-	if Game.pending_perk_choices > 0 and not any_panel_open() and Game.has_started:
+	## Offer a perk choice, then comrades' stories, as soon as nothing else is on screen.
+	if not Game.has_started or any_panel_open() or area_bar.is_open():
+		return
+	if Game.pending_perk_choices > 0:
 		perk_choice.open_choice()
+	elif not Game.sleeping and Growth.has_report():
+		var r := Growth.take_report()
+		report.open_report(r)
+		report_shown.emit(r["support"])
+	elif not Game.sleeping and not Growth.story_queue.is_empty():
+		story.open_next()
+	elif Growth.finale_ready():
+		Growth.finale_seen = true
+		Sfx.play("unlock")
+		story.show_message("Cambridge is red", "You've built a party of %d with %d red districts. Cambridge is a stronghold.\n\nFounding a branch in a new city comes in a later version. Until then, keep growing: see how far you can push support." % [Game.members().size() + 1, Growth.red_districts()])
+
+
+func fanfare(title: String, text: String = "", sound: String = "unlock") -> void:
+	## A big banner across the middle of the screen for moments that matter.
+	_banner_title.text = title
+	_banner_text.text = text
+	_banner_text.visible = text != ""
+	_banner.visible = true
+	_banner.pivot_offset = _banner.size / 2.0
+	_banner.scale = Vector2(0.6, 0.6)
+	_banner.modulate.a = 0.0
+	if _banner_tween:
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(_banner, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner_tween.parallel().tween_property(_banner, "modulate:a", 1.0, 0.2)
+	_banner_tween.tween_interval(2.6)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.6)
+	_banner_tween.tween_callback(func(): _banner.visible = false)
+	Sfx.play(sound)
+
+
+func _money_pop() -> void:
+	## Money changes float up from the treasury so every gain and loss is felt.
+	var diff := Game.money - _last_money
+	_last_money = Game.money
+	if absf(diff) < 0.5 or not Game.has_started:
+		return
+	var l := UiKit.label(("+£%d" if diff > 0 else "-£%d") % roundi(absf(diff)), 28, UiKit.GOOD if diff > 0 else UiKit.BAD)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 8)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(l)
+	l.global_position = money_label.global_position + Vector2(0, 50)
+	var t := create_tween()
+	t.tween_property(l, "global_position:y", l.global_position.y + 60.0, 1.2)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 1.2).set_delay(0.5)
+	t.tween_callback(l.queue_free)
+	money_label.pivot_offset = money_label.size / 2.0
+	var punch := create_tween()
+	punch.tween_property(money_label, "scale", Vector2(1.25, 1.25), 0.08)
+	punch.tween_property(money_label, "scale", Vector2.ONE, 0.15)
+	if diff > 0:
+		Sfx.play("coin")
+
+
+func _refresh_campaign() -> void:
+	var c := Growth.campaign_data()
+	campaign_chip.visible = not c.is_empty()
+	if c.is_empty():
+		return
+	var target := float(c["target"])
+	campaign_label.text = "%s · %d day%s left" % [c["name"], maxi(Growth.days_left(), 0), "" if Growth.days_left() == 1 else "s"]
+	campaign_you.value = float(Growth.campaign["pressure"]) / target
+	campaign_rival.value = float(Growth.campaign["rival"]) / target
+
+
+func _build_campaign_chip() -> void:
+	## The running campaign, always visible: your progress (red) against the rival's (grey).
+	campaign_chip = Button.new()
+	campaign_chip.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	campaign_chip.offset_left = 180
+	campaign_chip.offset_right = -180
+	campaign_chip.offset_top = 150
+	campaign_chip.offset_bottom = 236
+	campaign_chip.pressed.connect(_guarded(func(): organise.open_list()))
+	root.add_child(campaign_chip)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 10
+	box.offset_right = -10
+	box.offset_top = 6
+	box.offset_bottom = -6
+	box.add_theme_constant_override("separation", 4)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	campaign_chip.add_child(box)
+	campaign_label = UiKit.label("", 16)
+	campaign_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	campaign_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	campaign_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(campaign_label)
+	campaign_you = UiKit.progress(0.0, 12)
+	campaign_you.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(campaign_you)
+	campaign_rival = UiKit.progress(0.0, 12)
+	campaign_rival.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	campaign_rival.add_theme_stylebox_override("fill", UiKit.box(Color("#8a8076"), Color("#8a8076"), 0, 0))
+	box.add_child(campaign_rival)
+
+
+func _build_banner() -> void:
+	_banner = PanelContainer.new()
+	_banner.add_theme_stylebox_override("panel", UiKit.box(Color("#3a1210"), Color("#ffcf6b"), 4, 24))
+	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_banner.offset_left = -320
+	_banner.offset_right = 320
+	_banner.offset_top = 470
+	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.visible = false
+	root.add_child(_banner)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner.add_child(v)
+	_banner_title = UiKit.label("", 38, Color("#ffcf6b"))
+	_banner_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_banner_title)
+	_banner_text = UiKit.label("", 24)
+	_banner_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_banner_text)
 
 
 func _build_top_bar() -> void:
@@ -137,7 +281,7 @@ func _build_menu_buttons() -> void:
 func _guarded(action: Callable) -> Callable:
 	## Menu buttons do nothing while a choice that must be made is on screen.
 	return func():
-		if perk_choice.is_open() or start.is_open() or conversation.is_open():
+		if perk_choice.is_open() or start.is_open() or conversation.is_open() or story.is_open() or report.is_open():
 			return
 		action.call()
 
