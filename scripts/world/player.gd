@@ -90,7 +90,7 @@ func _steer() -> Vector2:
 		return Vector2.ZERO
 	var to := _path[0] - position
 	var speed := max_speed()
-	if _path.size() == 1:
+	if _path.size() == 1 and Data.config["movement"].get("ramping", false):
 		var decel := float(Data.config["movement"]["deceleration"])
 		speed = minf(speed, sqrt(2.0 * decel * to.length()) + 20.0)
 	return to.normalized() * speed
@@ -98,8 +98,13 @@ func _steer() -> Vector2:
 
 func _apply_velocity(desired: Vector2, delta: float) -> void:
 	var m: Dictionary = Data.config["movement"]
+	if not m.get("ramping", false):
+		velocity = desired
+		if _path.size() == 1:
+			velocity = velocity.limit_length(position.distance_to(_path[0]) / maxf(delta, 0.001))
 	var rate := float(m["acceleration"]) if desired.length() > velocity.length() else float(m["deceleration"])
-	velocity = velocity.move_toward(desired, rate * delta)
+	if m.get("ramping", false):
+		velocity = velocity.move_toward(desired, rate * delta)
 	if velocity.length() < 1.0:
 		velocity = Vector2.ZERO
 		return

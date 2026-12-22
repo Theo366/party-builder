@@ -10,7 +10,7 @@
   },
   "start_money": 20,
   "player_fee": 5,
-  "player_speed": 350,
+  "player_speed": 210,
   "bike_speed_multiplier": 3,
   "talk_distance": 70,
   "conversation": {
@@ -68,7 +68,8 @@
   },
   "failed_ask_cooldown_hours": 24,
   "movement": {
-    "_about": "Bike-like movement in pixels per second. Slowing down is quicker than speeding up.",
+    "_about": "Set ramping to true for bike-like speeding up and slowing down (pixels per second squared). Off: full speed at once, stop at once.",
+    "ramping": false,
     "acceleration": 1000,
     "deceleration": 2200
   },
