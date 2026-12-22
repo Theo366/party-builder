@@ -10,7 +10,7 @@
   },
   "start_money": 20,
   "player_fee": 5,
-  "player_speed": 140,
+  "player_speed": 350,
   "bike_speed_multiplier": 3,
   "talk_distance": 70,
   "conversation": {
@@ -69,8 +69,8 @@
   "failed_ask_cooldown_hours": 24,
   "movement": {
     "_about": "Bike-like movement in pixels per second. Slowing down is quicker than speeding up.",
-    "acceleration": 420,
-    "deceleration": 900
+    "acceleration": 1000,
+    "deceleration": 2200
   },
   "night": {
     "_about": "The player heads home at go_home_hour and the night fast-forwards until wake_hour. Residents go home between 18:00 and 22:30.",
@@ -89,8 +89,7 @@
     "cooldown_hours": 12
   },
   "reading_group_slots": [
-    10,
-    14,
+    12,
     18,
     20
   ],
@@ -110,5 +109,9 @@
     ],
     "visit_building_chance": 0.3,
     "walk_speed": 50
+  },
+  "walk": {
+    "_about": "Body size for bumping into buildings and the river bank.",
+    "body_radius": 8
   }
 }

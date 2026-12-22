@@ -30,20 +30,20 @@ func walk_to(point: Vector2) -> void:
 	if auto_pilot:
 		return
 	target_resident = null
-	_path = walk.find_path(position, point)
+	_path = walk.find_path(position, point, false)
 
 
 func walk_to_resident(resident: Node2D) -> void:
 	if auto_pilot:
 		return
 	target_resident = resident
-	_path = walk.find_path(position, resident.position)
+	_path = walk.find_path(position, resident.position, false)
 
 
 func go_home(door: Vector2) -> void:
 	auto_pilot = true
 	target_resident = null
-	_path = walk.find_path(position, door)
+	_path = walk.find_path(position, door, false)
 
 
 func stop() -> void:
@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 		else:
 			# Residents move, so re-plan the path now and then.
 			if _path.is_empty() or _path[_path.size() - 1].distance_to(target_resident.position) > 60.0:
-				_path = walk.find_path(position, target_resident.position)
+				_path = walk.find_path(position, target_resident.position, false)
 			desired = _steer()
 	elif not _path.is_empty():
 		desired = _steer()
@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 
 func _steer() -> Vector2:
 	## Head for the next waypoint, slowing down before the last one.
-	while _path.size() > 0 and position.distance_to(_path[0]) < 12.0:
+	while _path.size() > 0 and position.distance_to(_path[0]) < (24.0 if _path.size() > 1 else 10.0):
 		_path.remove_at(0)
 	if _path.is_empty():
 		return Vector2.ZERO
@@ -104,14 +104,15 @@ func _apply_velocity(desired: Vector2, delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	var step := velocity * delta
+	var r := float(Data.config["walk"]["body_radius"])
 	var next := position + step
-	if walk.is_walkable(next):
+	if walk.is_walkable(next, r):
 		position = next
-	elif walk.is_walkable(position + Vector2(step.x, 0)):
-		position += Vector2(step.x, 0)
-		velocity.y = 0
-	elif walk.is_walkable(position + Vector2(0, step.y)):
-		position += Vector2(0, step.y)
-		velocity.x = 0
-	else:
-		velocity = Vector2.ZERO
+		return
+	# Blocked: slide along the edge instead of stopping dead.
+	for dir in [Vector2(step.x, 0), Vector2(0, step.y), step.rotated(0.6), step.rotated(-0.6)]:
+		if dir.length() > 0.01 and walk.is_walkable(position + dir, r):
+			position += dir
+			velocity = velocity.project(dir.normalized()) if dir.length() > 0.0 else Vector2.ZERO
+			return
+	velocity = Vector2.ZERO

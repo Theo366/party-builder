@@ -88,15 +88,24 @@ func _initialize() -> void:
 	var slots: Array = Game.reading_group_slots()
 	check(slots.size() >= 4, "reading group slots offered: %d" % slots.size())
 	var free_slot := -1.0
-	for m in slots:
-		if Game.is_free(r, m):
-			free_slot = m
-			break
+	var free_count := 0
+	var total := 0
+	for d in range(0, 14):
+		for h in [12, 18, 20]:
+			var m: float = Game.minute_at(Game.calendar_day() + d, h)
+			if m <= Game.game_minutes:
+				continue
+			total += 1
+			if Game.is_free(r, m):
+				free_count += 1
+				if free_slot < 0.0:
+					free_slot = m
+	print("  student free in %d of %d slots over two weeks" % [free_count, total])
 	check(free_slot > 0.0, "found a slot when the student is free")
 	var preview: Array = Game.reading_group_preview(Data.books_by_id["manifesto"], free_slot)
 	check(preview[0]["changes"].size() == 3, "preview lists 3 stat changes")
 	Game.schedule_reading_group(Data.books_by_id["manifesto"], free_slot)
-	check(Game.reading_group_slots().size() < slots.size(), "booked day's other slots are gone")
+	check(Game.scheduled_groups.size() == 1, "reading group booked")
 	Game.advance_minutes(free_slot - Game.game_minutes + 1)
 	check(Game.member_stats(r["id"])["charisma"] == ch + 1, "reading group raised a comrade's stats")
 

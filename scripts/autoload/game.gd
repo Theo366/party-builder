@@ -345,10 +345,15 @@ func is_free(resident: Dictionary, minutes: float) -> bool:
 	var t := datetime_at(minutes)
 	var kind := "weekend" if int(t.weekday) == 0 or int(t.weekday) == 6 else "weekday"
 	var h := float(t.hour) + float(t.minute) / 60.0
+	var in_hours := false
 	for span in hours.get(kind, []):
 		if h >= float(span[0]) and h < float(span[1]):
-			return true
-	return false
+			in_hours = true
+	if not in_hours:
+		return false
+	# Even in free hours people have other plans; fixed per person and time slot.
+	var roll := float(abs(hash("%s|%d|%d" % [resident["id"], calendar_day_of(minutes), int(t.hour)])) % 1000) / 1000.0
+	return roll < float(resident.get("availability", layer.get("availability", 1.0)))
 
 
 func reading_group_slots() -> Array:

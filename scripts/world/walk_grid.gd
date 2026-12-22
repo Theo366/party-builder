@@ -4,9 +4,16 @@ extends RefCounted
 ## also cheaper, so paths, and residents, prefer to follow the streets.
 
 var cell := 20
-var astar := AStarGrid2D.new()
+var astar := AStarGrid2D.new()        # prefers roads: used by residents
+var astar_direct := AStarGrid2D.new() # no road preference: used by the player
 var map_data: Dictionary
 var _road_cells: Array[Vector2i] = []
+var _buildings: Array[Rect2] = []
+var _roads: Array = []
+var _river := PackedVector2Array()
+var _river_half := 23.0
+var _road_half := 16.0
+var _size := Vector2.ZERO
 
 
 func build(data: Dictionary) -> void:
@@ -14,23 +21,31 @@ func build(data: Dictionary) -> void:
 	var walk: Dictionary = data.get("walk", {})
 	cell = int(walk.get("cell", 20))
 	var size: Array = data["size"]
-	astar.region = Rect2i(0, 0, int(size[0]) / cell, int(size[1]) / cell)
-	astar.cell_size = Vector2(cell, cell)
-	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	astar.update()
+	_size = Vector2(size[0], size[1])
+	for g in [astar, astar_direct]:
+		g.region = Rect2i(0, 0, int(size[0]) / cell, int(size[1]) / cell)
+		g.cell_size = Vector2(cell, cell)
+		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		g.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+		g.update()
 	var road_half := float(walk.get("road_half_width", 16))
 	var off_road := float(walk.get("off_road_cost", 3.0))
 	var river: Dictionary = data["river"]
 	var river_pts := _points(river["points"])
-	var river_half := float(river["width"]) / 2.0 + 6.0
+	_road_half = road_half
+	_river = river_pts
+	_river_half = float(river["width"]) / 2.0
+	# The grid is a little more cautious than the exact shapes, so paths stay clear.
+	var river_half := _river_half + 14.0
 	var buildings: Array[Rect2] = []
 	for lm in data["landmarks"]:
 		var a: Array = lm["rect"]
-		buildings.append(Rect2(a[0], a[1], a[2], a[3]).grow(-2))
+		_buildings.append(Rect2(a[0], a[1], a[2], a[3]))
+		buildings.append(Rect2(a[0], a[1], a[2], a[3]).grow(6))
 	var roads: Array = []
 	for road in data["roads"]:
 		roads.append(_points(road["points"]))
+	_roads = roads
 	for x in astar.region.size.x:
 		for y in astar.region.size.y:
 			var id := Vector2i(x, y)
@@ -49,6 +64,7 @@ func build(data: Dictionary) -> void:
 				blocked = true
 			if blocked:
 				astar.set_point_solid(id, true)
+				astar_direct.set_point_solid(id, true)
 			elif on_road:
 				_road_cells.append(id)
 			else:
@@ -63,36 +79,76 @@ func to_world(c: Vector2i) -> Vector2:
 	return Vector2(c.x * cell + cell / 2.0, c.y * cell + cell / 2.0)
 
 
-func is_walkable(p: Vector2) -> bool:
-	if not astar.region.has_point(Vector2i(int(p.x) / cell, int(p.y) / cell)) or p.x < 0 or p.y < 0:
+func is_walkable(p: Vector2, radius: float = 0.0) -> bool:
+	## Exact test against the real shapes: smooth edges, no staircase.
+	if p.x < radius or p.y < radius or p.x > _size.x - radius or p.y > _size.y - radius:
 		return false
-	return not astar.is_point_solid(to_cell(p))
+	for b in _buildings:
+		if b.grow(radius).has_point(p):
+			return false
+	if _distance_to_polyline(p, _river) <= _river_half + radius:
+		for pts in _roads:
+			if _distance_to_polyline(p, pts) <= _road_half:
+				return true
+		return false
+	return true
+
+
+func _cell_open(c: Vector2i) -> bool:
+	return astar.region.has_point(c) and not astar.is_point_solid(c)
 
 
 func nearest_walkable(p: Vector2) -> Vector2:
-	if is_walkable(p):
+	if _cell_open(to_cell(p)) and is_walkable(p, 8.0):
 		return p
 	var c := to_cell(p)
 	for r in range(1, 30):
 		for dx in range(-r, r + 1):
 			for dy in [-r, r]:
 				for cand in [Vector2i(c.x + dx, c.y + dy), Vector2i(c.x + dy, c.y + dx)]:
-					if astar.region.has_point(cand) and not astar.is_point_solid(cand):
+					if _cell_open(cand):
 						return to_world(cand)
 	return p
 
 
-func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
-	## World-space waypoints from one point to another, around obstacles.
-	var a := to_cell(nearest_walkable(from))
-	var b := to_cell(nearest_walkable(to))
-	var cells := astar.get_id_path(a, b)
-	var out := PackedVector2Array()
+func find_path(from: Vector2, to: Vector2, prefer_roads: bool = true) -> PackedVector2Array:
+	## World-space waypoints around obstacles, smoothed so the walk goes in straight
+	## lines wherever it can instead of cell by cell.
+	var grid := astar if prefer_roads else astar_direct
+	var goal := nearest_walkable(to)
+	var cells := grid.get_id_path(to_cell(nearest_walkable(from)), to_cell(goal))
+	var raw := PackedVector2Array()
 	for c in cells:
-		out.append(to_world(c))
-	if out.size() > 0 and is_walkable(to):
-		out[out.size() - 1] = to
+		raw.append(to_world(c))
+	if raw.size() > 0:
+		raw[raw.size() - 1] = goal
+	if prefer_roads:
+		return raw
+	return _smooth(from, raw)
+
+
+func _smooth(from: Vector2, raw: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var current := from
+	var i := 0
+	while i < raw.size():
+		var far := i
+		for j in range(raw.size() - 1, i, -1):
+			if clear_line(current, raw[j]):
+				far = j
+				break
+		out.append(raw[far])
+		current = raw[far]
+		i = far + 1
 	return out
+
+
+func clear_line(a: Vector2, b: Vector2, radius: float = 10.0) -> bool:
+	var steps := int(a.distance_to(b) / 10.0) + 1
+	for k in range(1, steps + 1):
+		if not is_walkable(a.lerp(b, float(k) / steps), radius):
+			return false
+	return true
 
 
 func random_street_point(area: Rect2, rng: RandomNumberGenerator) -> Vector2:

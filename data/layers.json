@@ -15,18 +15,20 @@
           14
         ],
         [
-          17,
-          23
+          18,
+          22
         ]
       ],
       "weekend": [
         [
-          10,
-          23
+          14,
+          22
         ]
       ]
     },
-    "schedule_note": "Lectures in the morning; free at lunch and evenings."
+    "schedule_note": "Lectures in the morning; free at lunch and evenings.",
+    "availability": 0.45,
+    "_availability_about": "Even in their free hours, a comrade only has time for a given slot this share of the time."
   },
   {
     "id": "service",
@@ -40,17 +42,19 @@
     "free_hours": {
       "weekday": [
         [
-          18,
-          23
+          19,
+          22
         ]
       ],
       "weekend": [
         [
-          12,
-          23
+          14,
+          22
         ]
       ]
     },
-    "schedule_note": "Work shifts in the day; free in the evenings and weekend afternoons."
+    "schedule_note": "Work shifts in the day; free in the evenings and weekend afternoons.",
+    "availability": 0.45,
+    "_availability_about": "Even in their free hours, a comrade only has time for a given slot this share of the time."
   }
 ]

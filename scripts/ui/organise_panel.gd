@@ -66,7 +66,8 @@ func _choose_book() -> void:
 func _choose_slot(book: Dictionary) -> void:
 	set_title("When? " + book["title"])
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Comrades can only come when they're free. Students are free at lunch and in the evening; workers in the evening.", 20, UiKit.QUIET))
+	content.add_child(UiKit.button("Back", _choose_book))
+	content.add_child(UiKit.label("Comrades are busy most of the time: students are sometimes free at lunch and in the evening, workers only some evenings.", 20, UiKit.QUIET))
 	for m in Game.reading_group_slots():
 		var minute: float = m
 		var preview := Game.reading_group_preview(book, minute)
@@ -79,13 +80,21 @@ func _choose_slot(book: Dictionary) -> void:
 					gaining += 1
 		var b := UiKit.button("%s · %d of %d can come · %d improve" % [Game.time_text(minute), coming, preview.size(), gaining], _show_preview.bind(book, minute))
 		content.add_child(b)
-	content.add_child(UiKit.button("Back", _choose_book))
 
 
 func _show_preview(book: Dictionary, minute: float) -> void:
 	set_title(Game.time_text(minute))
 	UiKit.clear(content)
 	content.add_child(UiKit.label(book["title"], 24, UiKit.QUIET))
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 8)
+	var book_it := UiKit.button("Book it", _book.bind(book, minute))
+	var other := UiKit.button("Other time", _choose_slot.bind(book))
+	for b in [book_it, other]:
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buttons.add_child(b)
+	content.add_child(buttons)
 	for p in Game.reading_group_preview(book, minute):
 		var col := UiKit.card_column(content)
 		col.add_child(UiKit.label(p["name"], 24, UiKit.INK if p["free"] else UiKit.QUIET))
@@ -99,8 +108,6 @@ func _show_preview(book: Dictionary, minute: float) -> void:
 			for ch in p["changes"]:
 				row.add_child(StatIcon.change_row(ch[0], ch[1], ch[2], 22))
 			col.add_child(row)
-	content.add_child(UiKit.button("Book it", _book.bind(book, minute)))
-	content.add_child(UiKit.button("Pick another time", _choose_slot.bind(book)))
 
 
 func _book(book: Dictionary, minute: float) -> void:
