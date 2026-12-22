@@ -58,6 +58,10 @@ func _initialize() -> void:
 
 	check(not Game.can_read(Data.books_by_id["wage_labour"]), "can't start the next book straight away (cooldown)")
 	Game.advance_minutes(13 * 60)
+	if Game.is_reading_night(Game.game_minutes):
+		check(Game.reading_block_reason(Data.books_by_id["wage_labour"]).begins_with("Too late"), "can't start reading at night")
+	while Game.is_reading_night(Game.game_minutes) or Game.hour_of_day() > 13.0:
+		Game.advance_minutes(60)
 	check(Game.can_read(Data.books_by_id["wage_labour"]), "next book available after the cooldown")
 	Game.start_reading(Data.books_by_id["wage_labour"])
 	Game.advance_minutes(4 * 60)
@@ -65,6 +69,14 @@ func _initialize() -> void:
 	check(not Game.can_read(Data.books_by_id["origin_family"]), "only one book at a time")
 	Game.advance_minutes(4 * 60 + 1)
 	check(Game.has_read("wage_labour"), "finished Wage Labour and Capital")
+	while Game.hour_of_day() < 21.0 or Game.hour_of_day() >= 22.0:
+		Game.advance_minutes(30)
+	Game.player["reading_cooldown_until"] = -1.0
+	Game.start_reading(Data.books_by_id["state_revolution"])
+	Game.advance_minutes(10 * 60)
+	print("  reading progress over a night: ", Game.reading_progress())
+	check(Game.reading_progress() <= 1.5 / 12.0, "reading pauses at night")
+	Game.player["reading"] = {}
 
 	var money_before_recruit: float = Game.money
 	Game.recruit(r["id"])
@@ -129,8 +141,12 @@ func _initialize() -> void:
 	check(Game.posters_in_stock() == 10 and Game.money < 100.0, "printing 10 cost £%.2f" % (100.0 - Game.money))
 	check(Game.can_print(1000) != "", "can't print beyond storage or money")
 	var district: Dictionary = Data.city_map["districts"][0]
-	var report: Dictionary = Game.go_postering(Vector2(400, 300), district)
+	var other: Dictionary = Data.city_map["districts"][1]
+	var spot := func(d: Dictionary) -> Vector2:
+		return Vector2(d["rect"][0] + 50, d["rect"][1] + 50)
+	var report: Dictionary = Game.go_postering([district, other], spot)
 	check(report["placed"] == 10 and Game.posters_up.size() == 10, "10 posters up")
+	check(Game.posters_in(district["id"]) == 5 and Game.posters_in(other["id"]) == 5, "posters split evenly over two districts")
 	check(Game.goal_progress(Data.goals[3]) == 10, "poster goal counts 10")
 	var target: Dictionary = {}
 	for x in Data.residents:

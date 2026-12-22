@@ -14,19 +14,21 @@
    {
     "at": 10,
     "name": "Foothold",
-    "reward_money": 10
+    "reward_money": 50
    },
    {
     "at": 25,
     "name": "Known locally",
-    "reward_money": 20
+    "reward_money": 100
    },
    {
     "at": 50,
     "name": "Red district",
-    "reward_money": 40
+    "reward_money": 200
    }
-  ]
+  ],
+  "donation_per_support_point": 8,
+  "_donation_about": "Each month, supporters donate this much per support point in every district (a district at 20% gives 20 x this)."
  },
  "comrades": {
   "_about": "What comrades do on their own each day when picked for a job in Party > Tasks.",
@@ -38,8 +40,8 @@
   "recruit_interest_per_speaking": 1,
   "recruit_join_factor": 0.12,
   "recruit_friend_chance": 0.08,
-  "paper_money_base": 2,
-  "paper_money_per_speaking": 1,
+  "paper_money_base": 6,
+  "paper_money_per_speaking": 3,
   "paper_support": 0.4,
   "commitment_per_day_worked": 1.0
  },
@@ -80,7 +82,7 @@
   "rally_pressure": 30
  },
  "rally": {
-  "cost": 25,
+  "cost": 300,
   "hours": 3,
   "cooldown_days": 7,
   "support_in_district": 8,

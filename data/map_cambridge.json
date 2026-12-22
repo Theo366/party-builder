@@ -765,6 +765,17 @@
     "Green Street",
     "Portugal Place"
    ]
+  },
+  {
+   "name": "Office to let",
+   "kind": "office",
+   "rect": [
+    2180,
+    820,
+    140,
+    90
+   ],
+   "name_when_rented": "Party office"
   }
  ],
  "player_start": [

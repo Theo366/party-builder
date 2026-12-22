@@ -8,8 +8,8 @@
     "hour": 8,
     "minute": 0
   },
-  "start_money": 20,
-  "player_fee": 5,
+  "start_money": 100,
+  "player_fee": 30,
   "player_speed": 210,
   "bike_speed_multiplier": 3,
   "talk_distance": 70,
@@ -36,7 +36,7 @@
   "posters": {
     "_about": "Postering numbers. Quality runs 1 to 5. Tear chances are per poster per day, after its first day.",
     "design_hours": 3,
-    "print_cost_each": 0.5,
+    "print_cost_each": 2.0,
     "print_batches": [
       10,
       25,
@@ -45,7 +45,7 @@
     "posters_per_person": 10,
     "postering_hours": 2,
     "area_radius": 220,
-    "police_fine": 50,
+    "police_fine": 150,
     "police_chance_day": 0.4,
     "police_chance_night": 0.05,
     "night_starts_hour": 19,
@@ -56,7 +56,8 @@
     "interest_per_poster": 0.4,
     "topic_match_multiplier": 2.0,
     "off_topic_multiplier": 0.5,
-    "max_daily_boost": 6
+    "max_daily_boost": 6,
+    "_fine_about": "Councils can give a fixed penalty of up to \u00a3150 for fly-posting."
   },
   "refusal": {
     "_about": "Chance a resident won't stop to talk: base minus per_charisma times your charisma, kept between min and max.",

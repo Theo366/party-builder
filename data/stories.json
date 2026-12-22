@@ -12,8 +12,8 @@
     "result": "The letter worked: the rise is smaller. {first} won't forget you helped."
    },
    {
-    "label": "Lend them \u00a310 from the treasury",
-    "money": -10,
+    "label": "Lend them \u00a360 from the treasury",
+    "money": -60,
     "commitment": 15,
     "result": "{first} is grateful and stays put for now."
    },
@@ -50,8 +50,8 @@
   "text": "{first}'s manager has cut their hours at work without warning. Money is going to be tight this month.",
   "choices": [
    {
-    "label": "Collect a hardship fund (\u00a315)",
-    "money": -15,
+    "label": "Collect a hardship fund (\u00a3100)",
+    "money": -100,
     "commitment": 30,
     "result": "The branch chips in. {first} says it's the first time a group has had their back."
    },
@@ -150,8 +150,8 @@
   "text": "{first} has been doing a lot for the party and seems worn out.",
   "choices": [
    {
-    "label": "Take them for a drink (\u00a35, 2 hours)",
-    "money": -5,
+    "label": "Take them for a drink (\u00a315, 2 hours)",
+    "money": -15,
     "hours": 2,
     "commitment": 20,
     "result": "A good evening. {first} feels valued."

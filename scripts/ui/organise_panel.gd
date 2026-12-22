@@ -11,7 +11,8 @@ func open_list() -> void:
 	set_title("Organise")
 	UiKit.clear(content)
 	var cfg := Game.poster_cfg()
-	content.add_child(UiKit.label("£%d in the treasury · %d posters in stock (room for %d) · %d up in the city" % [roundi(Game.money), Game.posters_in_stock(), Game.storage_capacity(), Game.posters_up.size()], 22, UiKit.QUIET))
+	var room := "unlimited room" if Game.has_unlimited_storage() else "room for %d" % Game.storage_capacity()
+	content.add_child(UiKit.label("£%d in the treasury · %d posters in stock (%s) · %d up in the city" % [roundi(Game.money), Game.posters_in_stock(), room, Game.posters_up.size()], 22, UiKit.QUIET))
 
 	_campaign_card()
 	var rg := UiKit.card_column(content)
@@ -47,9 +48,10 @@ func open_list() -> void:
 		for m in Game.crew():
 			crew_names.append(m["name"].split(" ")[0])
 		po.add_child(UiKit.label("Crew: you" + (", " + ", ".join(crew_names) if not crew_names.is_empty() else "") + ". Change favourites in Party > Tasks.", 20, UiKit.QUIET))
-		po.add_child(UiKit.button("Go postering: pick an area on the map", _pick_area))
+		po.add_child(UiKit.button("Go postering: mark districts on the map", _pick_area))
 	_growth_cards()
 	open_panel()
+	Growth.mark_seen("organise")
 
 
 # ---------------------------------------------------------------- campaigns, office, rallies
@@ -63,7 +65,7 @@ func _campaign_card() -> void:
 		col.add_child(UiKit.label("Campaigns", 26, UiKit.RED.lightened(0.3)))
 		col.add_child(UiKit.label("No campaign right now. A new local fight will come up in a few days.", 20, UiKit.QUIET))
 		return
-	col.add_child(UiKit.label("Campaign: " + c["name"], 26, UiKit.RED.lightened(0.3)))
+	col.add_child(UiKit.label(("NEW · " if Growth.is_new("organise", "campaign") else "") + "Campaign: " + c["name"], 26, UiKit.RED.lightened(0.3)))
 	col.add_child(UiKit.label(c["description"], 20))
 	var target := float(c["target"])
 	col.add_child(UiKit.label("You: %d / %d" % [roundi(float(Growth.campaign["pressure"])), roundi(target)], 20, UiKit.GOOD))
@@ -87,17 +89,21 @@ func _growth_cards() -> void:
 	var office := Growth.unlock_by_id("office")
 	if Growth.is_unlocked("office"):
 		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label(office["name"], 26, UiKit.RED.lightened(0.3)))
-		if "office" in Growth.purchased:
-			col.add_child(UiKit.label("You have an office. Rent is £%d a month." % int(office["monthly"]), 20, UiKit.GOOD))
+		col.add_child(UiKit.label(("NEW · " if Growth.is_new("organise", "office") else "") + office["name"], 26, UiKit.RED.lightened(0.3)))
+		if Growth.has_office():
+			col.add_child(UiKit.label("Your office is open near Sidney Street (red door on the map). Rent: £%d a month, due with fees." % int(office["monthly"]), 20, UiKit.GOOD))
+			for line in ["Unlimited poster storage", "Printing 40% cheaper", "Reading groups bond people more", "Comrades' daily jobs work 25% better", "Campaigns get 20% more pressure", "New people walk in most days"]:
+				col.add_child(UiKit.label("· " + line, 20))
 		else:
 			col.add_child(UiKit.label(office["description"], 20))
-			var b := UiKit.button("Rent it (£%d now, £%d a month)" % [int(office["cost"]), int(office["monthly"])], _buy_office)
+			var month := Game.monthly_income() + Growth.monthly_donations()
+			col.add_child(UiKit.label("Your monthly income now: £%d (fees £%d, supporters £%d)." % [month, Game.monthly_income(), Growth.monthly_donations()], 20, UiKit.GOOD if month >= int(office["monthly"]) else UiKit.BAD))
+			var b := UiKit.button("Rent it (£%d deposit, then £%d a month)" % [int(office["cost"]), int(office["monthly"])], _buy_office)
 			b.disabled = Game.money < float(office["cost"])
 			col.add_child(b)
 	if Growth.is_unlocked("rally"):
 		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label("Rally", 26, UiKit.RED.lightened(0.3)))
+		col.add_child(UiKit.label(("NEW · " if Growth.is_new("organise", "rally") else "") + "Rally", 26, UiKit.RED.lightened(0.3)))
 		var why := Growth.rally_block_reason()
 		if why != "":
 			col.add_child(UiKit.label(why + ".", 20, UiKit.QUIET))
@@ -112,7 +118,7 @@ func _buy_office() -> void:
 	var why := Growth.buy("office")
 	if why == "":
 		Sfx.play("unlock")
-		Game.notice.emit("You rented an office. Room for more posters, and reading groups bond people more.")
+		get_parent().get_parent().fanfare("Office opened!", "Find it near Sidney Street")
 	open_list()
 
 

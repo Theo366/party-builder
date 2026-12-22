@@ -13,7 +13,7 @@
   ],
   "interest": 34,
   "skill": "poster_design",
-  "fee": 2,
+  "fee": 40,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -34,7 +34,7 @@
   ],
   "interest": 57,
   "skill": "social_media",
-  "fee": 2,
+  "fee": 35,
   "stats": {
    "charisma": 1,
    "speaking": 1,
@@ -55,7 +55,7 @@
   ],
   "interest": 70,
   "skill": "article_writing",
-  "fee": 3,
+  "fee": 40,
   "stats": {
    "charisma": 3,
    "speaking": 3,
@@ -76,7 +76,7 @@
   ],
   "interest": 38,
   "skill": "speech_writing",
-  "fee": 5,
+  "fee": 35,
   "stats": {
    "charisma": 1,
    "speaking": 3,
@@ -97,7 +97,7 @@
   ],
   "interest": 67,
   "skill": "flyering",
-  "fee": 2,
+  "fee": 40,
   "stats": {
    "charisma": 2,
    "speaking": 1,
@@ -118,7 +118,7 @@
   ],
   "interest": 43,
   "skill": "postering",
-  "fee": 5,
+  "fee": 40,
   "stats": {
    "charisma": 2,
    "speaking": 2,
@@ -139,7 +139,7 @@
   ],
   "interest": 41,
   "skill": "poster_design",
-  "fee": 3,
+  "fee": 40,
   "stats": {
    "charisma": 3,
    "speaking": 2,
@@ -160,7 +160,7 @@
   ],
   "interest": 68,
   "skill": "social_media",
-  "fee": 3,
+  "fee": 40,
   "stats": {
    "charisma": 3,
    "speaking": 2,
@@ -181,7 +181,7 @@
   ],
   "interest": 32,
   "skill": "article_writing",
-  "fee": 4,
+  "fee": 30,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -202,7 +202,7 @@
   ],
   "interest": 35,
   "skill": "speech_writing",
-  "fee": 2,
+  "fee": 35,
   "stats": {
    "charisma": 3,
    "speaking": 3,
@@ -223,7 +223,7 @@
   ],
   "interest": 58,
   "skill": "flyering",
-  "fee": 5,
+  "fee": 30,
   "stats": {
    "charisma": 3,
    "speaking": 2,
@@ -244,7 +244,7 @@
   ],
   "interest": 37,
   "skill": "postering",
-  "fee": 5,
+  "fee": 40,
   "stats": {
    "charisma": 1,
    "speaking": 2,
@@ -265,7 +265,7 @@
   ],
   "interest": 35,
   "skill": "poster_design",
-  "fee": 4,
+  "fee": 30,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -286,7 +286,7 @@
   ],
   "interest": 52,
   "skill": "social_media",
-  "fee": 4,
+  "fee": 30,
   "stats": {
    "charisma": 1,
    "speaking": 1,
@@ -307,7 +307,7 @@
   ],
   "interest": 61,
   "skill": "article_writing",
-  "fee": 2,
+  "fee": 30,
   "stats": {
    "charisma": 2,
    "speaking": 2,
@@ -328,7 +328,7 @@
   ],
   "interest": 66,
   "skill": "speech_writing",
-  "fee": 5,
+  "fee": 35,
   "stats": {
    "charisma": 3,
    "speaking": 3,
@@ -349,7 +349,7 @@
   ],
   "interest": 55,
   "skill": "flyering",
-  "fee": 4,
+  "fee": 35,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -370,7 +370,7 @@
   ],
   "interest": 58,
   "skill": "postering",
-  "fee": 3,
+  "fee": 30,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -391,7 +391,7 @@
   ],
   "interest": 33,
   "skill": "speech_writing",
-  "fee": 5,
+  "fee": 65,
   "stats": {
    "charisma": 1,
    "speaking": 1,
@@ -412,7 +412,7 @@
   ],
   "interest": 40,
   "skill": "poster_design",
-  "fee": 8,
+  "fee": 50,
   "stats": {
    "charisma": 2,
    "speaking": 2,
@@ -433,7 +433,7 @@
   ],
   "interest": 31,
   "skill": "postering",
-  "fee": 5,
+  "fee": 55,
   "stats": {
    "charisma": 3,
    "speaking": 1,
@@ -454,7 +454,7 @@
   ],
   "interest": 44,
   "skill": "paper_sales",
-  "fee": 6,
+  "fee": 50,
   "stats": {
    "charisma": 3,
    "speaking": 1,
@@ -475,7 +475,7 @@
   ],
   "interest": 32,
   "skill": "flyering",
-  "fee": 6,
+  "fee": 55,
   "stats": {
    "charisma": 3,
    "speaking": 1,
@@ -496,7 +496,7 @@
   ],
   "interest": 22,
   "skill": "speech_writing",
-  "fee": 6,
+  "fee": 65,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -517,7 +517,7 @@
   ],
   "interest": 32,
   "skill": "poster_design",
-  "fee": 6,
+  "fee": 60,
   "stats": {
    "charisma": 2,
    "speaking": 1,
@@ -538,7 +538,7 @@
   ],
   "interest": 23,
   "skill": "postering",
-  "fee": 8,
+  "fee": 55,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -559,7 +559,7 @@
   ],
   "interest": 22,
   "skill": "paper_sales",
-  "fee": 10,
+  "fee": 65,
   "stats": {
    "charisma": 2,
    "speaking": 3,
@@ -580,7 +580,7 @@
   ],
   "interest": 20,
   "skill": "flyering",
-  "fee": 5,
+  "fee": 55,
   "stats": {
    "charisma": 1,
    "speaking": 1,
@@ -601,7 +601,7 @@
   ],
   "interest": 19,
   "skill": "speech_writing",
-  "fee": 8,
+  "fee": 50,
   "stats": {
    "charisma": 1,
    "speaking": 1,
@@ -622,7 +622,7 @@
   ],
   "interest": 22,
   "skill": "poster_design",
-  "fee": 10,
+  "fee": 55,
   "stats": {
    "charisma": 2,
    "speaking": 1,

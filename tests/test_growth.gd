@@ -94,15 +94,24 @@ func _initialize() -> void:
 	for id in ["jas_kaur", "chloe_bennett", "dev_patel", "tom_fletcher"]:
 		if Data.residents_by_id.has(id) and not Game.is_member(id):
 			Game.recruit(id)
-	while Game.members().size() < 6:
+	while Game.members().size() < 10:
 		var x: Dictionary = Growth.spawn_contact("market")
 		Game.recruit(x["id"])
-	check(Growth.is_unlocked("office"), "office unlocks at 6 members")
-	var storage: int = Game.storage_capacity()
+	check(Growth.is_unlocked("office"), "office unlocks at 10 members")
 	Game.money = 100.0
+	check(Growth.buy("office") != "", "can't rent the office without the deposit")
+	Game.money = 3000.0
 	check(Growth.buy("office") == "", "office can be rented")
-	check(Game.storage_capacity() == storage + 25, "office adds storage")
-	check(Growth.monthly_costs() == 15, "office rent counted")
+	check(Game.has_unlimited_storage(), "office gives unlimited storage")
+	check(Growth.monthly_costs() == 2500, "office rent counted")
+	check(Game.print_cost(10) < 10 * 2.0, "office printing is cheaper")
+	Game.money = 0.0
+	Game._collect_fees()
+	print("  money after a month with the office: ", Game.money)
+	if Game.money <= 0.0:
+		check(not Growth.has_office(), "unpaid rent loses the office")
+		Game.money = 3000.0
+		Growth.buy("office")
 
 	# Save and load keeps new people and growth.
 	var extra_id: String = c["id"]

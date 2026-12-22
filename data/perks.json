@@ -10,7 +10,7 @@
     "id": "savings",
     "name": "Some savings",
     "kind": "starting",
-    "description": "You start with \u00a360 more in the party treasury.",
+    "description": "You start with \u00a3400 more in the party treasury.",
     "effects": {}
   },
   {

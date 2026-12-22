@@ -35,6 +35,9 @@ var _banner_title: Label
 var _banner_text: Label
 var _banner_tween: Tween
 var _last_money := 0.0
+var _banner_queue: Array = []
+var goals: PanelContainer
+var _badges: Dictionary = {}   # menu prefix -> badge label
 
 
 func _ready() -> void:
@@ -65,6 +68,10 @@ func _ready() -> void:
 	area_bar = _add_panel("res://scripts/ui/area_bar.gd")
 	report = _add_panel("res://scripts/ui/report_panel.gd")
 	story = _add_panel("res://scripts/ui/story_panel.gd")
+	goals = _add_panel("res://scripts/ui/goals_panel.gd")
+	Growth.unseen_changed.connect(_refresh_badges)
+	Game.player_changed.connect(_refresh_badges)
+	_refresh_badges()
 	root.move_child(_banner, -1)
 	Game.money_changed.connect(_money_pop)
 	Growth.campaign_changed.connect(_refresh_campaign)
@@ -82,7 +89,7 @@ func _ready() -> void:
 
 
 func any_panel_open() -> bool:
-	for p in [conversation, books, party, settings, start, organise, you, perk_choice, report, story]:
+	for p in [conversation, books, party, settings, start, organise, you, perk_choice, report, story, goals]:
 		if p.is_open():
 			return true
 	return false
@@ -133,7 +140,11 @@ func _process(_delta: float) -> void:
 
 
 func fanfare(title: String, text: String = "", sound: String = "unlock") -> void:
-	## A big banner across the middle of the screen for moments that matter.
+	## A big banner near the top of the screen for moments that matter. Several in a
+	## row wait their turn.
+	if _banner.visible:
+		_banner_queue.append([title, text, sound])
+		return
 	_banner_title.text = title
 	_banner_text.text = text
 	_banner_text.visible = text != ""
@@ -146,10 +157,17 @@ func fanfare(title: String, text: String = "", sound: String = "unlock") -> void
 	_banner_tween = create_tween()
 	_banner_tween.tween_property(_banner, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_banner_tween.parallel().tween_property(_banner, "modulate:a", 1.0, 0.2)
-	_banner_tween.tween_interval(2.6)
-	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.6)
-	_banner_tween.tween_callback(func(): _banner.visible = false)
+	_banner_tween.tween_interval(1.6)
+	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.4)
+	_banner_tween.tween_callback(_banner_done)
 	Sfx.play(sound)
+
+
+func _banner_done() -> void:
+	_banner.visible = false
+	if not _banner_queue.is_empty():
+		var next: Array = _banner_queue.pop_front()
+		fanfare(next[0], next[1], next[2])
 
 
 func _money_pop() -> void:
@@ -221,13 +239,42 @@ func _build_campaign_chip() -> void:
 	box.add_child(campaign_rival)
 
 
+func _add_badge(button: Button, prefix: String) -> void:
+	## A small gold dot on a menu button when something new is waiting inside.
+	var dot := Label.new()
+	dot.text = "!"
+	dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dot.add_theme_font_size_override("font_size", 24)
+	dot.add_theme_color_override("font_color", Color("#1f1d1b"))
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color("#ffcf6b")
+	bg.set_corner_radius_all(18)
+	dot.add_theme_stylebox_override("normal", bg)
+	dot.custom_minimum_size = Vector2(36, 36)
+	dot.size = Vector2(36, 36)
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.position = Vector2(button.custom_minimum_size.x - 26, -10)
+	dot.visible = false
+	button.add_child(dot)
+	_badges[prefix] = dot
+
+
+func _refresh_badges() -> void:
+	for prefix in _badges:
+		var on := Growth.has_new(prefix)
+		if prefix == "you":
+			on = int(Game.player.get("skill_points", 0)) > 0
+		_badges[prefix].visible = on
+
+
 func _build_banner() -> void:
 	_banner = PanelContainer.new()
 	_banner.add_theme_stylebox_override("panel", UiKit.box(Color("#3a1210"), Color("#ffcf6b"), 4, 24))
 	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_left = -320
 	_banner.offset_right = 320
-	_banner.offset_top = 470
+	_banner.offset_top = 250
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.visible = false
 	root.add_child(_banner)
@@ -276,12 +323,14 @@ func _build_menu_buttons() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2(190, 88)
 		column.add_child(b)
+		if entry[0] == "Organise":
+			_add_badge(b, "organise")
 
 
 func _guarded(action: Callable) -> Callable:
 	## Menu buttons do nothing while a choice that must be made is on screen.
 	return func():
-		if perk_choice.is_open() or start.is_open() or conversation.is_open() or story.is_open() or report.is_open():
+		if perk_choice.is_open() or start.is_open() or conversation.is_open() or story.is_open() or report.is_open() or area_bar.is_open():
 			return
 		action.call()
 
@@ -311,6 +360,13 @@ func _build_corner_buttons() -> void:
 	you_button.custom_minimum_size = Vector2(150, 80)
 	you_button.position = Vector2(16, 96)
 	root.add_child(you_button)
+	_add_badge(you_button, "you")
+	var goals_button := UiKit.button("Goals", _guarded(func(): goals.open_chart()))
+	goals_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	goals_button.custom_minimum_size = Vector2(150, 80)
+	goals_button.position = Vector2(16, 188)
+	root.add_child(goals_button)
+	_add_badge(goals_button, "goals")
 	var party_button := UiKit.button("Party", _guarded(func(): party.open_list()))
 	party_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	party_button.custom_minimum_size = Vector2(150, 80)
@@ -320,6 +376,7 @@ func _build_corner_buttons() -> void:
 	party_button.offset_left = -166
 	party_button.offset_top = 96
 	root.add_child(party_button)
+	_add_badge(party_button, "party")
 
 
 func _build_notice() -> void:

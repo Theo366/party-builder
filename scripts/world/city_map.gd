@@ -8,8 +8,7 @@ var map_data: Dictionary
 var walk := WalkGrid.new()
 
 
-var area_preview = null   # Vector2 or null: the postering area being chosen
-var area_radius := 220.0
+var marked_ids: Array = []   # districts marked for postering
 
 
 func setup(data: Dictionary) -> void:
@@ -21,9 +20,8 @@ func setup(data: Dictionary) -> void:
 	queue_redraw()
 
 
-func show_area(centre, radius: float) -> void:
-	area_preview = centre
-	area_radius = radius
+func show_marked(ids: Array) -> void:
+	marked_ids = ids
 	queue_redraw()
 
 
@@ -131,25 +129,31 @@ func _draw() -> void:
 		var r := _rect(lm["rect"])
 		var kind: String = lm.get("kind", "building")
 		var fill := Color("#5e5a52")
+		var title: String = lm["name"]
 		if kind == "housing":
 			fill = Color("#4f4a44")
 		elif kind == "player_home":
 			fill = Color("#5a2a26")
+		elif kind == "office":
+			fill = Color("#7a201b") if Growth.has_office() else Color("#4a4640")
+			title = lm.get("name_when_rented", title) if Growth.has_office() else title
 		draw_rect(r, fill)
 		draw_rect(r, Color("#1a1917"), false, 6.0)
 		var door := door_of(lm)
-		var frame := Color("#e05a4f") if kind == "player_home" else Color("#c9a45c")
+		var frame := Color("#e05a4f") if kind == "player_home" or (kind == "office" and Growth.has_office()) else Color("#c9a45c")
 		draw_rect(Rect2(door + Vector2(-14, -30), Vector2(28, 30)), frame)
 		draw_rect(Rect2(door + Vector2(-10, -26), Vector2(20, 26)), Color("#3b2414"))
 		draw_rect(Rect2(door + Vector2(-20, 0), Vector2(40, 6)), Color("#c9a45c"))
-		draw_string(font, r.position + Vector2(8, r.size.y / 2 + 8), lm["name"], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, 18, Color("#e8e0cf"))
+		draw_string(font, r.position + Vector2(8, r.size.y / 2 + 8), title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, 18, Color("#e8e0cf"))
 	for p in Game.posters_up:
 		var at := Vector2(p["x"], p["y"])
 		draw_rect(Rect2(at - Vector2(7, 9), Vector2(14, 18)), Color("#c4302b"))
 		draw_rect(Rect2(at - Vector2(5, 5), Vector2(10, 3)), Color("#f2ead8"))
-	if area_preview != null:
-		draw_circle(area_preview, area_radius, Color(0.77, 0.19, 0.17, 0.18))
-		draw_arc(area_preview, area_radius, 0, TAU, 64, Color(0.77, 0.19, 0.17, 0.9), 4.0)
+	for d in map_data["districts"]:
+		if d["id"] in marked_ids:
+			var r := _rect(d["rect"])
+			draw_rect(r, Color(1.0, 0.81, 0.42, 0.18))
+			draw_rect(r.grow(-5), Color("#ffcf6b"), false, 10.0)
 	for d in map_data["districts"]:
 		var r := _rect(d["rect"])
 		draw_string(font, r.position + Vector2(16, 40), d["name"].to_upper(), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 32, 26, Color(1, 1, 1, 0.35))

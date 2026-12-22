@@ -75,7 +75,7 @@ func reset_state(starting_perk: String) -> void:
 	pending_perk_choices = 0
 	sleeping = false
 	if starting_perk == "savings":
-		money += 60
+		money += 400
 	if starting_perk == "well_read":
 		_finish_book(Data.books_by_id["manifesto"], false)
 	_last_month_index = _month_index()
@@ -245,13 +245,18 @@ func monthly_income() -> int:
 
 func _collect_fees() -> void:
 	var income := monthly_income()
+	var donations := Growth.monthly_donations()
 	var costs := Growth.monthly_costs()
-	money += income - costs
-	money_changed.emit()
-	var text := "New month: members paid £%d in fees." % income
+	money += income + donations - costs
+	var text := "New month: £%d in fees, £%d from supporters." % [income, donations]
 	if costs > 0:
 		text += " Rent: £%d." % costs
+		if money < 0.0:
+			text += " You couldn't pay the rent and lost the office."
+			Growth.lose_office()
+	money_changed.emit()
 	notice.emit(text)
+	Growth.add_report(text, "bad" if money < 0.0 else "")
 	check_goals()
 
 
@@ -272,6 +277,7 @@ func recruit(resident_id: String, by: String = "") -> void:
 	money_changed.emit()
 	members_changed.emit()
 	player_changed.emit()
+	Growth.mark_new("party_comrades", resident_id)
 	recruited.emit(resident_id, by)
 	check_goals()
 	Growth.check_unlocks()
@@ -306,6 +312,8 @@ func reading_block_reason(book: Dictionary) -> String:
 			return "First read: " + Data.books_by_id[req]["title"]
 	if not player["reading"].is_empty():
 		return "Finish your current book first"
+	if is_reading_night(game_minutes):
+		return "Too late to read: get some sleep"
 	var wait := float(player.get("reading_cooldown_until", -1.0)) - game_minutes
 	if wait > 0.0:
 		return "Rest first: ready again at %s" % time_text(game_minutes + wait).substr(4)
@@ -340,10 +348,31 @@ func read_book(book: Dictionary) -> void:
 		advance_minutes(float(book["read_hours"]) * 60.0 / effect_product("reading_speed") + 0.01)
 
 
+func is_reading_night(minute: float) -> bool:
+	## You don't read between going home (22:00) and waking up (07:00).
+	var night: Dictionary = Data.config["night"]
+	var h := float(datetime_at(minute).hour) + float(datetime_at(minute).minute) / 60.0
+	return h >= float(night["go_home_hour"]) or h < float(night["wake_hour"])
+
+
+func awake_minutes_between(a: float, b: float) -> float:
+	var total := 0.0
+	var t := a
+	while t < b:
+		var step := minf(10.0, b - t)
+		if not is_reading_night(t):
+			total += step
+		t += step
+	return total
+
+
 func _progress_reading(minutes: float) -> void:
 	if player["reading"].is_empty():
 		return
-	player["reading"]["minutes"] = float(player["reading"]["minutes"]) + minutes * effect_product("reading_speed")
+	var awake := awake_minutes_between(game_minutes - minutes, game_minutes)
+	if awake <= 0.0:
+		return
+	player["reading"]["minutes"] = float(player["reading"]["minutes"]) + awake * effect_product("reading_speed")
 	if reading_progress() >= 1.0:
 		var book := current_book()
 		player["reading"] = {}
@@ -627,7 +656,13 @@ func member_stats(resident_id: String) -> Dictionary:
 	return resident_state[resident_id]["stats"]
 
 
+func has_unlimited_storage() -> bool:
+	return effect_sum("unlimited_storage") > 0.0
+
+
 func storage_capacity() -> int:
+	if has_unlimited_storage():
+		return 1000000
 	var total := int(Data.config.get("player_storage", 10))
 	for m in members():
 		total += int(m["storage"])
@@ -718,19 +753,52 @@ func crew_capacity() -> int:
 	return total
 
 
-func go_postering(centre: Vector2, district: Dictionary) -> Dictionary:
-	## Puts up as many posters as the crew can carry around centre. Returns a report.
+func tear_chance(district: Dictionary) -> float:
+	## Chance per night that one poster in this district is torn down (after its first day).
 	var cfg := poster_cfg()
-	var capacity := crew_capacity()
+	return clampf((float(cfg["tear_base"]) + float(cfg["tear_per_traffic"]) * float(district.get("traffic", 0.5)) \
+		+ float(cfg["tear_per_antagonist"]) * float(district.get("antagonist_share", 0.05))) * effect_product("tear_multiplier"), 0.0, 1.0)
+
+
+func posters_in(district_id: String) -> int:
+	var n := 0
+	for p in posters_up:
+		if p["district"] == district_id:
+			n += 1
+	return n
+
+
+func poster_split(count: int) -> Array:
+	## How many posters each of `count` districts gets: as equal as possible.
+	var total := mini(posters_in_stock(), crew_capacity())
+	var out := []
+	for i in count:
+		out.append(total / count + (1 if i < total % count else 0))
+	return out
+
+
+func postering_hours(district_count: int) -> float:
+	return float(poster_cfg()["postering_hours"]) + float(poster_cfg().get("hours_per_extra_district", 0.5)) * maxi(0, district_count - 1)
+
+
+func go_postering(districts: Array, pick_point: Callable) -> Dictionary:
+	## Spreads the crew's posters evenly over the chosen districts.
+	## pick_point(district) gives a spot on a street there. Returns a report.
+	var cfg := poster_cfg()
 	var placed := 0
-	var radius := float(cfg["area_radius"])
 	var base_chance := float(cfg["police_chance_night"] if is_night() else cfg["police_chance_day"])
 	var police_chance := base_chance * effect_product("police_multiplier")
+	var split := poster_split(districts.size())
+	var queue := []
+	for i in districts.size():
+		for k in split[i]:
+			queue.append(districts[i])
 	for design in designs:
-		while int(design["stock"]) > 0 and placed < capacity:
+		while int(design["stock"]) > 0 and placed < queue.size():
 			design["stock"] = int(design["stock"]) - 1
-			var offset := Vector2.from_angle(_rng.randf() * TAU) * sqrt(_rng.randf()) * radius
-			posters_up.append({"x": centre.x + offset.x, "y": centre.y + offset.y,
+			var district: Dictionary = queue[placed]
+			var at: Vector2 = pick_point.call(district)
+			posters_up.append({"x": at.x, "y": at.y,
 				"topic": design["topic"], "quality": design["quality"],
 				"day": day_number(), "district": district.get("id", "")})
 			placed += 1
@@ -741,7 +809,7 @@ func go_postering(centre: Vector2, district: Dictionary) -> Dictionary:
 		money -= float(cfg["police_fine"])
 		money_changed.emit()
 	counters["posters_put"] = int(counters.get("posters_put", 0)) + placed
-	advance_minutes(float(cfg["postering_hours"]) * 60.0)
+	advance_minutes(postering_hours(districts.size()) * 60.0)
 	posters_changed.emit()
 	check_goals()
 	save_game()
@@ -760,11 +828,8 @@ func _posters_overnight(day: int) -> void:
 	var cfg := poster_cfg()
 	var kept := []
 	var torn := 0
-	var tear_mult := effect_product("tear_multiplier")
 	for p in posters_up:
-		var d: Dictionary = _district(p["district"])
-		var chance := (float(cfg["tear_base"]) + float(cfg["tear_per_traffic"]) * float(d.get("traffic", 0.5)) \
-			+ float(cfg["tear_per_antagonist"]) * float(d.get("antagonist_share", 0.05))) * tear_mult
+		var chance := tear_chance(_district(p["district"]))
 		if day - int(p["day"]) >= 1 and _rng.randf() < chance:
 			torn += 1
 		else:
@@ -816,6 +881,7 @@ func check_goals() -> void:
 		if g["id"] in goals_done or goal_progress(g) < int(g["target"]):
 			continue
 		goals_done.append(g["id"])
+		Growth.mark_new("goals", g["id"])
 		money += float(g.get("reward_money", 0))
 		var text := "Goal reached: %s!" % g["name"]
 		if float(g.get("reward_money", 0)) > 0:

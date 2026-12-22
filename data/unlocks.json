@@ -4,41 +4,60 @@
   "name": "Street stalls",
   "members": 2,
   "kind": "task",
-  "description": "Comrades picked for Street stall run one in their home district every day, raising support and meeting new people."
+  "description": "Comrades picked for Street stall run one in their home district every day, raising support and meeting new people.",
+  "after": [
+   "first_comrade"
+  ]
  },
  {
   "id": "recruiting",
   "name": "Comrades recruit",
   "members": 3,
   "kind": "task",
-  "description": "Comrades with charisma 2 or more can talk to people on their own. Reading groups raise charisma."
+  "description": "Comrades with charisma 2 or more can talk to people on their own. Reading groups raise charisma.",
+  "after": [
+   "stall"
+  ]
  },
  {
   "id": "campaigns",
   "name": "Local campaigns",
   "members": 4,
   "kind": "feature",
-  "description": "Take up local fights. Win them before a rival group does for a big jump in support."
- },
- {
-  "id": "office",
-  "name": "Party office",
-  "members": 6,
-  "kind": "purchase",
-  "cost": 30,
-  "monthly": 15,
-  "effects": {
-   "storage_bonus": 25,
-   "reading_commitment_bonus": 4
-  },
-  "description": "Rent a small office above a shop: room for 25 more posters, and reading groups bond people more. The landlord wants \u00a330 up front and \u00a315 a month."
+  "description": "Take up local fights. Win them before a rival group does for a big jump in support.",
+  "after": [
+   "recruiting"
+  ]
  },
  {
   "id": "newspaper",
   "name": "Party paper",
-  "members": 8,
+  "members": 6,
   "kind": "task",
-  "description": "Comrades picked for Paper sales sell the paper every day. It brings in money and support."
+  "description": "Comrades picked for Paper sales sell the paper every day. It brings in money and support.",
+  "after": [
+   "campaigns"
+  ]
+ },
+ {
+  "id": "office",
+  "name": "Party office",
+  "members": 10,
+  "kind": "purchase",
+  "cost": 2500,
+  "monthly": 2500,
+  "effects": {
+   "unlimited_storage": 1,
+   "print_cost_multiplier": 0.6,
+   "reading_commitment_bonus": 6,
+   "job_multiplier": 1.25,
+   "pressure_multiplier": 1.2,
+   "walk_in_chance": 0.5
+  },
+  "description": "Rent the empty office near Sidney Street. \u00a32,500 a month (deposit: one month up front). Unlimited poster storage, in-house printing (40% cheaper), reading groups there bond people more, comrades' daily jobs work 25% better, campaigns get 20% more pressure, and new people walk in most days. If you can't pay the rent at the end of a month, you lose it.",
+  "after": [
+   "newspaper"
+  ]
  },
  {
   "id": "health",
@@ -46,14 +65,20 @@
   "members": 10,
   "kind": "layer",
   "layer": "health",
-  "description": "Nurses, porters and cleaners start to hear about you. They are harder to win but pay more."
+  "description": "Nurses, porters and cleaners start to hear about you. They are harder to win but pay more.",
+  "after": [
+   "branch"
+  ]
  },
  {
   "id": "rally",
   "name": "Rallies",
   "members": 12,
   "kind": "feature",
-  "description": "Hold a rally in a district once a week: a big boost there and a little everywhere."
+  "description": "Hold a rally in a district once a week: a big boost there and a little everywhere.",
+  "after": [
+   "office"
+  ]
  },
  {
   "id": "transport",
@@ -61,7 +86,10 @@
   "members": 15,
   "kind": "layer",
   "layer": "transport",
-  "description": "Bus drivers and delivery riders start to hear about you."
+  "description": "Bus drivers and delivery riders start to hear about you.",
+  "after": [
+   "health"
+  ]
  },
  {
   "id": "new_city",
@@ -69,6 +97,10 @@
   "members": 25,
   "red_districts": 3,
   "kind": "finale",
-  "description": "Cambridge is a stronghold. With 25 members and 3 red districts you're ready to found a branch in a new city (coming in a later version)."
+  "description": "Cambridge is a stronghold. With 25 members and 3 red districts you're ready to found a branch in a new city (coming in a later version).",
+  "after": [
+   "rally",
+   "transport"
+  ]
  }
 ]

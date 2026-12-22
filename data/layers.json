@@ -5,8 +5,8 @@
     "colour": "#d9c27a",
     "description": "Open to new ideas and free in the evenings, but short on money and leave the city when they graduate.",
     "fee_range": [
-      2,
-      5
+      30,
+      40
     ],
     "free_hours": {
       "weekday": [
@@ -36,8 +36,8 @@
     "colour": "#7aa3d9",
     "description": "Work in shops, cafes and pubs. Feel low pay and high rent directly, but have little free time.",
     "fee_range": [
-      5,
-      10
+      50,
+      65
     ],
     "free_hours": {
       "weekday": [
@@ -63,8 +63,8 @@
     "colour": "#7ab7d9",
     "description": "Shift workers at Addenbrooke's. Hard to reach and tired, but they know exactly what's wrong and pay more.",
     "fee_range": [
-      5,
-      9
+      60,
+      80
     ],
     "free_hours": {
       "weekday": [
@@ -109,8 +109,8 @@
     "colour": "#a88ad9",
     "description": "Drivers and riders who keep the city moving. Scattered across town, but well organised once they join.",
     "fee_range": [
-      4,
-      8
+      55,
+      70
     ],
     "free_hours": {
       "weekday": [

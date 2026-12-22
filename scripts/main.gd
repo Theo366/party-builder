@@ -48,6 +48,7 @@ func _ready() -> void:
 	hud.organise.pick_area_requested.connect(_start_picking_area)
 	hud.area_bar.confirmed.connect(_on_area_confirmed)
 	hud.area_bar.cancelled.connect(_stop_picking_area)
+	hud.area_bar.marks_changed.connect(func(ids): city.show_marked(ids))
 	Game.recruited.connect(_on_recruited)
 	hud.report_shown.connect(_support_pops)
 
@@ -86,8 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var point := get_global_mouse_position()
 	if hud.area_bar.is_open():
-		hud.area_bar.set_area(point, city.district_at(point))
-		city.show_area(point, float(Game.poster_cfg()["area_radius"]))
+		hud.area_bar.toggle(city.district_at(point))
 		return
 	var tapped := _resident_near(point)
 	if tapped:
@@ -238,13 +238,20 @@ func _start_picking_area() -> void:
 
 
 func _stop_picking_area() -> void:
-	city.show_area(null, 0.0)
+	city.show_marked([])
 
 
-func _on_area_confirmed(centre: Vector2, district: Dictionary) -> void:
+func _on_area_confirmed(districts: Array) -> void:
 	_stop_picking_area()
-	var report: Dictionary = Game.go_postering(centre, district)
-	var text := "Your crew put up %d posters in %s." % [report["placed"], district["name"]]
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var pick := func(d: Dictionary) -> Vector2:
+		return city.walk.random_street_point(Rect2(d["rect"][0], d["rect"][1], d["rect"][2], d["rect"][3]).grow(-30), rng)
+	var report: Dictionary = Game.go_postering(districts, pick)
+	var names: Array = []
+	for d in districts:
+		names.append(d["name"])
+	var text := "Your crew put up %d posters in %s." % [report["placed"], ", ".join(names)]
 	if report["fined"]:
 		text += " The police caught you and fined the party £%d." % int(Game.poster_cfg()["police_fine"])
 	hud.show_notice(text)

@@ -16,7 +16,7 @@ func _render() -> void:
 	UiKit.clear(content)
 	var points := int(Game.player.get("skill_points", 0))
 	var skills_label := "Skills (%d)" % points if points > 0 else "Skills"
-	content.add_child(UiKit.tabs([["stats", "Stats"], ["skills", skills_label], ["perks", "Perks"], ["goals", "Goals"]], _tab, _switch))
+	content.add_child(UiKit.tabs([["stats", "Stats"], ["skills", skills_label], ["perks", "Perks"]], _tab, _switch))
 	match _tab:
 		"stats":
 			_stats()
@@ -24,8 +24,6 @@ func _render() -> void:
 			_skills()
 		"perks":
 			_perks()
-		"goals":
-			_goals()
 
 
 func _switch(tab: String) -> void:
@@ -94,38 +92,4 @@ func _perks() -> void:
 		col.add_child(UiKit.label(p["name"], 26, UiKit.RED.lightened(0.3)))
 		col.add_child(UiKit.label(p["description"], 20))
 		col.add_child(UiKit.label("Starting perk" if p.get("kind", "") == "starting" else "Earned from a party goal", 18, UiKit.QUIET))
-	content.add_child(UiKit.label("Reach party goals (Goals tab) to pick more perks.", 20, UiKit.QUIET))
-
-
-func _goals() -> void:
-	content.add_child(UiKit.label("Growing the party", 26, UiKit.RED.lightened(0.3)))
-	for u in Data.unlocks:
-		var unlock: Dictionary = u
-		var done := Growth.is_unlocked(unlock["id"])
-		var col := UiKit.card_column(content)
-		var need := "%d members" % int(unlock.get("members", 0))
-		if int(unlock.get("red_districts", 0)) > 0:
-			need += " and %d red districts" % int(unlock["red_districts"])
-		col.add_child(UiKit.label(unlock["name"] + (" (unlocked)" if done else " · at " + need), 24, UiKit.GOOD if done else UiKit.INK))
-		col.add_child(UiKit.label(unlock["description"], 20, UiKit.QUIET))
-		if not done:
-			col.add_child(UiKit.progress(minf(float(Game.members().size()) / maxf(1.0, float(unlock.get("members", 1))), 1.0), 14))
-			break
-	content.add_child(UiKit.label("Party goals", 26, UiKit.RED.lightened(0.3)))
-	for g in Data.goals:
-		var goal: Dictionary = g
-		var done: bool = goal["id"] in Game.goals_done
-		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label(goal["name"] + (" (done)" if done else ""), 24, UiKit.GOOD if done else UiKit.INK))
-		col.add_child(UiKit.label(goal["description"], 20, UiKit.QUIET))
-		var reward: Array = []
-		if float(goal.get("reward_money", 0)) > 0:
-			reward.append("£%d" % int(goal["reward_money"]))
-		if goal.get("reward_perk", false):
-			reward.append("a perk")
-		if not reward.is_empty():
-			col.add_child(UiKit.label("Reward: " + " and ".join(reward), 20, UiKit.QUIET))
-		if not done:
-			var p := float(Game.goal_progress(goal)) / float(goal["target"])
-			col.add_child(UiKit.progress(minf(p, 1.0), 18))
-			col.add_child(UiKit.label("%d / %d" % [mini(Game.goal_progress(goal), int(goal["target"])), int(goal["target"])], 18, UiKit.QUIET))
+	content.add_child(UiKit.label("Reach party goals (Goals button) to pick more perks.", 20, UiKit.QUIET))

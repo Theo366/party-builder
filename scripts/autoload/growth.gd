@@ -12,6 +12,7 @@ signal story_ready
 signal resident_added(resident: Dictionary)
 signal residents_removed
 signal report_ready
+signal unseen_changed
 
 var support: Dictionary = {}          # district id -> 0..100
 var milestones_hit: Dictionary = {}   # district id -> [milestone "at" values]
@@ -26,6 +27,7 @@ var report: Array = []                # [{text, tone}] shown in the morning
 var report_support: Dictionary = {}   # district id -> change overnight
 var last_rally_day := -99
 var finale_seen := false
+var unseen: Dictionary = {}           # menu key -> ids of things the player hasn't looked at yet
 var _contact_counter := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -56,6 +58,7 @@ func reset() -> void:
 	report_support = {}
 	last_rally_day = -99
 	finale_seen = false
+	unseen = {}
 	_contact_counter = 0
 
 
@@ -80,7 +83,7 @@ func to_save() -> Dictionary:
 		"purchased": purchased, "campaign": campaign, "campaigns_done": campaigns_done,
 		"next_campaign_day": next_campaign_day, "extra_residents": extra_residents,
 		"last_rally_day": last_rally_day, "finale_seen": finale_seen, "contact_counter": _contact_counter,
-		"story_queue": story_queue}
+		"story_queue": story_queue, "unseen": unseen}
 
 
 func from_save(d: Dictionary) -> void:
@@ -96,6 +99,7 @@ func from_save(d: Dictionary) -> void:
 	finale_seen = d.get("finale_seen", false)
 	_contact_counter = int(d.get("contact_counter", 0))
 	story_queue = d.get("story_queue", [])
+	unseen = d.get("unseen", {})
 	for r in d.get("extra_residents", []):
 		_add_resident(r)
 
@@ -221,6 +225,7 @@ func _is_resting(member: Dictionary) -> bool:
 
 func _comrades_work() -> void:
 	var c := cfg("comrades")
+	var boost := Game.effect_product("job_multiplier")
 	for t in Data.tasks:
 		var task: Dictionary = t
 		if not task["id"] in ["stall", "recruiting", "paper_sales"]:
@@ -233,17 +238,17 @@ func _comrades_work() -> void:
 			var stats: Dictionary = Game.member_stats(member["id"])
 			match task["id"]:
 				"stall":
-					add_support(member["district"], float(c["stall_support_base"]) + float(c["stall_support_per_charisma"]) * int(stats["charisma"]))
+					add_support(member["district"], (float(c["stall_support_base"]) + float(c["stall_support_per_charisma"]) * int(stats["charisma"])) * boost)
 					if not campaign.is_empty() and campaign["district"] == member["district"]:
-						add_pressure(float(cfg("campaigns")["pressure_per_stall"]))
+						add_pressure(float(cfg("campaigns")["pressure_per_stall"]) * boost)
 					if _rng.randf() < float(c["stall_contact_chance"]):
 						var who := spawn_contact(member["district"], "", 10.0)
 						if not who.is_empty():
 							add_report("%s's stall got %s interested. They're out in %s." % [first, who["name"], Game._district(member["district"]).get("name", "")], "good")
 				"recruiting":
-					_comrade_recruits(member, first, stats)
+					_comrade_recruits(member, first, stats, boost)
 				"paper_sales":
-					var earned := float(c["paper_money_base"]) + float(c["paper_money_per_speaking"]) * int(stats["speaking"])
+					var earned := (float(c["paper_money_base"]) + float(c["paper_money_per_speaking"]) * int(stats["speaking"])) * boost
 					Game.money += earned
 					Game.money_changed.emit()
 					add_support(member["district"], float(c["paper_support"]))
@@ -252,7 +257,7 @@ func _comrades_work() -> void:
 			_change_commitment(member["id"], float(c["commitment_per_day_worked"]))
 
 
-func _comrade_recruits(member: Dictionary, first: String, stats: Dictionary) -> void:
+func _comrade_recruits(member: Dictionary, first: String, stats: Dictionary, boost: float = 1.0) -> void:
 	var c := cfg("comrades")
 	var targets := []
 	var fallback := []
@@ -266,7 +271,7 @@ func _comrade_recruits(member: Dictionary, first: String, stats: Dictionary) -> 
 		return
 	var target: Dictionary = targets[_rng.randi() % targets.size()]
 	var st: Dictionary = Game.resident_state[target["id"]]
-	var gain := float(c["recruit_interest_base"]) + float(c["recruit_interest_per_speaking"]) * int(stats["speaking"])
+	var gain := (float(c["recruit_interest_base"]) + float(c["recruit_interest_per_speaking"]) * int(stats["speaking"])) * boost
 	st["interest"] = minf(float(st["interest"]) + gain, float(Data.config["conversation"]["max_interest"]))
 	var chance := float(st["interest"]) / 100.0 * float(c["recruit_join_factor"]) * (float(stats["charisma"]) / 3.0)
 	if _rng.randf() < chance:
@@ -438,6 +443,7 @@ func _maybe_start_campaign(day: int) -> void:
 func start_campaign(c: Dictionary) -> void:
 	campaign = {"id": c["id"], "district": c["district"], "pressure": 0.0, "rival": 0.0,
 		"start_day": Game.day_number(), "deadline_day": Game.day_number() + int(c["days"])}
+	mark_new("organise", "campaign")
 	var text := "New campaign: %s. Win it before %s does." % [c["name"], c["rival"]]
 	add_report(text, "big")
 	Game.notice.emit(text)
@@ -461,7 +467,7 @@ func start_campaign_on(topic: String, district_id: String) -> bool:
 func add_pressure(amount: float) -> void:
 	if campaign.is_empty():
 		return
-	campaign["pressure"] = float(campaign["pressure"]) + amount
+	campaign["pressure"] = float(campaign["pressure"]) + amount * Game.effect_product("pressure_multiplier")
 	campaign_changed.emit()
 	if float(campaign["pressure"]) >= float(campaign_data()["target"]):
 		_end_campaign(true)
@@ -534,7 +540,16 @@ func check_unlocks() -> void:
 		unlocked_ids.append(u["id"])
 		if u.get("kind", "") == "feature" and u["id"] == "campaigns":
 			next_campaign_day = mini(next_campaign_day, Game.day_number() + 1)
-		Game.notice.emit("Unlocked: %s" % u["name"])
+		mark_new("goals", u["id"])
+		match u.get("kind", ""):
+			"task":
+				for t in Data.tasks:
+					if t.get("requires_unlock", "") == u["id"]:
+						mark_new("party_tasks", t["id"])
+			"feature", "purchase":
+				mark_new("organise", u["id"])
+			"layer":
+				mark_new("party_districts", u["id"])
 		unlocked.emit(u)
 
 
@@ -568,6 +583,23 @@ func monthly_costs() -> int:
 	return total
 
 
+func monthly_donations() -> int:
+	var total := 0.0
+	for id in support:
+		total += support_of(id)
+	return roundi(total * float(cfg("support").get("donation_per_support_point", 0)))
+
+
+func has_office() -> bool:
+	return "office" in purchased
+
+
+func lose_office() -> void:
+	purchased.erase("office")
+	Game.money = maxf(Game.money, 0.0)
+	support_changed.emit()
+
+
 func buy(id: String) -> String:
 	var u := unlock_by_id(id)
 	if not is_unlocked(id) or id in purchased:
@@ -577,6 +609,7 @@ func buy(id: String) -> String:
 	Game.money -= float(u.get("cost", 0))
 	purchased.append(id)
 	Game.money_changed.emit()
+	support_changed.emit()
 	Game.save_game()
 	return ""
 
@@ -732,8 +765,17 @@ func take_report() -> Dictionary:
 	return out
 
 
+func _walk_ins() -> void:
+	## With an office, curious people drop in.
+	if _rng.randf() < Game.effect_sum("walk_in_chance"):
+		var who := spawn_contact("market", "", 15.0)
+		if not who.is_empty():
+			add_report("%s walked into the office to ask about the party." % who["name"], "good")
+
+
 func new_day(day: int) -> void:
 	_comrades_work()
+	_walk_ins()
 	_daily_support()
 	_new_faces()
 	_maybe_start_campaign(day)
@@ -747,3 +789,30 @@ func new_day(day: int) -> void:
 
 func finale_ready() -> bool:
 	return is_unlocked("new_city") and not finale_seen
+
+
+# ================================================================ "new" badges
+
+func mark_new(key: String, id: String) -> void:
+	var list: Array = unseen.get(key, [])
+	if not id in list:
+		list.append(id)
+	unseen[key] = list
+	unseen_changed.emit()
+
+
+func is_new(key: String, id: String) -> bool:
+	return id in unseen.get(key, [])
+
+
+func has_new(prefix: String) -> bool:
+	for key in unseen:
+		if String(key).begins_with(prefix) and not unseen[key].is_empty():
+			return true
+	return false
+
+
+func mark_seen(key: String) -> void:
+	if unseen.has(key):
+		unseen.erase(key)
+		unseen_changed.emit()

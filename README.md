@@ -21,14 +21,17 @@ Click on the map to walk. Click a person to walk up and talk to them. The menu b
 - Books: one at a time, with a progress bar, then a rest before the next.
 - Party: comrades with stat icons; Tasks tab to pick favourites (poster designer, postering crew). Practice makes comrades better at a task.
 - Reading groups are booked for a time slot. Comrades only come when free (students lunch and evenings, workers evenings); the preview shows who gains what.
-- Postering: design, print, tap an area. Daytime risks a police fine. Posters win over residents nearby and get torn down over time.
-- New recruits pay their first month up front; fees then arrive each month.
-- You page: stats, a skill tree (points from recruits and books), perks, and party goals. Goals give money and perk choices.
+- Postering: design, print, then tap districts on the map to mark them (each shows foot traffic, far-right vote, tear-down chance, posters up and support). Posters are shared out evenly. Daytime risks a £150 fine.
+- Money: students pay £30-40 a month, workers £50 or more. Supporters donate each month by district support. New recruits pay their first month up front.
+- You page: stats, a skill tree (points from recruits and books) and perks.
+- Goals page: the party's progress as a sideways flowchart of goals and unlocks.
+- Gold "!" badges and NEW tags show where something new has appeared (new comrades, unlocked jobs, campaigns).
+- No reading at night (22:00-07:00).
 - Growth:
   - Every district has a support level. The map turns red as it grows, with milestones at 10%, 25% and 50% (a red district). Support fades slowly unless you keep it up, makes people warmer, and brings new people onto the map.
   - Comrades work on their own once picked for a job in Party > Tasks: street stalls, recruiting friends (needs charisma 2) and paper sales. Results arrive in a morning report.
   - Local campaigns: race a fictional rival group to a target before the deadline. Talk to people there, put up posters on the topic, run stalls, collect signatures or hold a rally.
-  - Unlocks as the party grows: stalls, comrade recruiting, campaigns, an office (rent), the party paper, hospital workers, rallies, transport workers, and the end goal (25 members and 3 red districts).
+  - Unlocks as the party grows: stalls, comrade recruiting, campaigns, an office (£2,500 a month: unlimited storage, cheaper printing, better reading groups and jobs, walk-ins), the party paper, hospital workers, rallies, transport workers, and the end goal (25 members and 3 red districts).
   - Comrades have commitment. Personal stories ask for your help; how you answer changes their commitment, and comrades who drift too far leave.
 - Juice: banners for new comrades and unlocks, confetti, money popping up, sound effects made in code.
 - Settings: controls, sound, test speed, new run.

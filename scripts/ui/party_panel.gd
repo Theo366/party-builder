@@ -15,7 +15,10 @@ func open_list() -> void:
 
 func _render() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.tabs([["comrades", "Comrades"], ["tasks", "Tasks"], ["districts", "Districts"]], _tab, _switch))
+	var tabs := []
+	for t in [["comrades", "Comrades"], ["tasks", "Tasks"], ["districts", "Districts"]]:
+		tabs.append([t[0], t[1] + (" !" if Growth.has_new("party_" + t[0]) and t[0] != _tab else "")])
+	content.add_child(UiKit.tabs(tabs, _tab, _switch))
 	match _tab:
 		"comrades":
 			_comrades()
@@ -23,6 +26,7 @@ func _render() -> void:
 			_tasks()
 		"districts":
 			_districts()
+	Growth.mark_seen("party_" + _tab)
 
 
 func _switch(tab: String) -> void:
@@ -46,7 +50,7 @@ func _comrades() -> void:
 	for m in members:
 		var col := UiKit.card_column(content)
 		var top := HBoxContainer.new()
-		var name := UiKit.label(m["name"], 26, UiKit.RED.lightened(0.3))
+		var name := UiKit.label(("NEW · " if Growth.is_new("party_comrades", m["id"]) else "") + m["name"], 26, UiKit.RED.lightened(0.3))
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		top.add_child(name)
 		var fee := UiKit.label("£%d a month" % m["fee"], 22, UiKit.GOOD)
@@ -78,7 +82,7 @@ func _tasks() -> void:
 	for t in Data.tasks:
 		var task: Dictionary = t
 		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label(task["name"], 26, UiKit.RED.lightened(0.3)))
+		col.add_child(UiKit.label(("NEW · " if Growth.is_new("party_tasks", task["id"]) else "") + task["name"], 26, UiKit.RED.lightened(0.3)))
 		col.add_child(UiKit.label(task["description"], 20, UiKit.QUIET))
 		if not Growth.task_available(task):
 			var u := Growth.unlock_by_id(task["requires_unlock"])
@@ -113,7 +117,10 @@ func _districts() -> void:
 	var names: Array = []
 	for m in marks:
 		names.append("%s at %d%%" % [m["name"], int(m["at"])])
-	content.add_child(UiKit.label("Milestones: " + ", ".join(names) + ".", 20, UiKit.QUIET))
+	content.add_child(UiKit.label("Milestones: " + ", ".join(names) + ". Supporters donate £%d a month for each support point, in every district (now £%d a month)." % [int(Data.growth["support"]["donation_per_support_point"]), Growth.monthly_donations()], 20, UiKit.QUIET))
+	for u in Data.unlocks:
+		if u.get("kind", "") == "layer" and Growth.is_new("party_districts", u["id"]):
+			content.add_child(UiKit.label("NEW · %s: %s" % [u["name"], u["description"]], 22, Color("#ffcf6b")))
 	var ds: Array = Data.city_map.get("districts", []).duplicate()
 	ds.sort_custom(func(a, b): return Growth.support_of(a["id"]) > Growth.support_of(b["id"]))
 	for d in ds:

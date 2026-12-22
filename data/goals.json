@@ -6,7 +6,8 @@
     "type": "members",
     "target": 1,
     "reward_money": 0,
-    "reward_perk": true
+    "reward_perk": true,
+    "after": []
   },
   {
     "id": "first_group",
@@ -14,8 +15,11 @@
     "description": "Hold your first reading group.",
     "type": "reading_groups",
     "target": 1,
-    "reward_money": 10,
-    "reward_perk": false
+    "reward_money": 100,
+    "reward_perk": false,
+    "after": [
+      "first_comrade"
+    ]
   },
   {
     "id": "circle",
@@ -23,8 +27,11 @@
     "description": "Reach 3 members besides you.",
     "type": "members",
     "target": 3,
-    "reward_money": 15,
-    "reward_perk": true
+    "reward_money": 150,
+    "reward_perk": true,
+    "after": [
+      "stall"
+    ]
   },
   {
     "id": "posters_25",
@@ -32,8 +39,11 @@
     "description": "Put up 25 posters.",
     "type": "posters_put",
     "target": 25,
-    "reward_money": 10,
-    "reward_perk": true
+    "reward_money": 100,
+    "reward_perk": true,
+    "after": [
+      "circle"
+    ]
   },
   {
     "id": "three_books",
@@ -42,7 +52,10 @@
     "type": "books",
     "target": 3,
     "reward_money": 0,
-    "reward_perk": true
+    "reward_perk": true,
+    "after": [
+      "first_group"
+    ]
   },
   {
     "id": "branch",
@@ -50,7 +63,10 @@
     "description": "Reach 10 members besides you. You can appoint a branch secretary later.",
     "type": "members",
     "target": 10,
-    "reward_money": 50,
-    "reward_perk": true
+    "reward_money": 500,
+    "reward_perk": true,
+    "after": [
+      "newspaper"
+    ]
   }
 ]
