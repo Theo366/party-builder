@@ -1,8 +1,56 @@
 [
-  {"id": "student", "name": "Student", "colour": "#d9c27a",
-   "description": "Open to new ideas and free in the evenings, but short on money and leave the city when they graduate.",
-   "fee_range": [2, 5]},
-  {"id": "service", "name": "Young service worker", "colour": "#7aa3d9",
-   "description": "Work in shops, cafes and pubs. Feel low pay and high rent directly, but have little free time.",
-   "fee_range": [5, 10]}
+  {
+    "id": "student",
+    "name": "Student",
+    "colour": "#d9c27a",
+    "description": "Open to new ideas and free in the evenings, but short on money and leave the city when they graduate.",
+    "fee_range": [
+      2,
+      5
+    ],
+    "free_hours": {
+      "weekday": [
+        [
+          12,
+          14
+        ],
+        [
+          17,
+          23
+        ]
+      ],
+      "weekend": [
+        [
+          10,
+          23
+        ]
+      ]
+    },
+    "schedule_note": "Lectures in the morning; free at lunch and evenings."
+  },
+  {
+    "id": "service",
+    "name": "Young service worker",
+    "colour": "#7aa3d9",
+    "description": "Work in shops, cafes and pubs. Feel low pay and high rent directly, but have little free time.",
+    "fee_range": [
+      5,
+      10
+    ],
+    "free_hours": {
+      "weekday": [
+        [
+          18,
+          23
+        ]
+      ],
+      "weekend": [
+        [
+          12,
+          23
+        ]
+      ]
+    },
+    "schedule_note": "Work shifts in the day; free in the evenings and weekend afternoons."
+  }
 ]

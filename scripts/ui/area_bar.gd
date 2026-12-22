@@ -44,7 +44,7 @@ func set_area(point: Vector2, in_district: Dictionary) -> void:
 		return
 	var busy := "very busy" if district["traffic"] >= 0.8 else ("busy" if district["traffic"] >= 0.5 else "quiet")
 	var hostile := "many people hostile to us" if district["antagonist_share"] >= 0.08 else "few people hostile to us"
-	_info.text = "%s: %s, %s. Your crew of %d can put up %d posters." % [district["name"], busy, hostile, Game.crew_size(), mini(Game.posters_in_stock(), Game.crew_size() * int(Game.poster_cfg()["posters_per_person"]))]
+	_info.text = "%s: %s, %s. Your crew of %d can put up %d posters." % [district["name"], busy, hostile, Game.crew_size(), mini(Game.posters_in_stock(), Game.crew_capacity())]
 	_confirm.disabled = false
 
 

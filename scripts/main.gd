@@ -27,9 +27,10 @@ func _ready() -> void:
 
 	player = Player.new()
 	add_child(player)
-	player.bounds = Rect2(Vector2.ZERO, city.map_size())
+	player.walk = city.walk
 	_place_player_at_start()
 	player.arrived_at_resident.connect(_on_arrived_at_resident)
+	player.arrived_home.connect(_on_arrived_home)
 
 	var camera := Camera2D.new()
 	camera.position_smoothing_enabled = true
@@ -53,10 +54,33 @@ func _ready() -> void:
 		hud.start.open_choice()
 
 
+func _process(_delta: float) -> void:
+	## Night routine: head home at 22:00, fast-forward the night, wake at 07:00.
+	if not Game.has_started or hud.any_panel_open():
+		return
+	var night: Dictionary = Data.config["night"]
+	var h := Game.hour_of_day()
+	var is_night := h >= float(night["go_home_hour"]) or h < float(night["wake_hour"])
+	if is_night and not Game.sleeping and not player.auto_pilot:
+		hud.show_notice("It's late. You head home for the night.")
+		player.go_home(city.player_home_door())
+	elif not is_night and Game.sleeping:
+		Game.sleeping = false
+		player.visible = true
+		player.position = city.walk.nearest_walkable(city.player_home_door() + Vector2(0, 20))
+		hud.show_notice("Good morning. " + Game.clock_text())
+
+
+func _on_arrived_home() -> void:
+	player.visible = false
+	Game.sleeping = true
+	hud.show_notice("Home. The night passes quickly...")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	if hud.any_panel_open():
+	if hud.any_panel_open() or Game.sleeping or player.auto_pilot:
 		return
 	var point := get_global_mouse_position()
 	if hud.area_bar.is_open():
@@ -149,8 +173,10 @@ func _on_perk_chosen(perk_id: String) -> void:
 
 
 func _place_player_at_start() -> void:
-	var start: Array = Data.city_map.get("player_start", [0, 0])
-	player.position = Vector2(start[0], start[1])
+	player.position = city.walk.nearest_walkable(city.player_home_door() + Vector2(0, 20))
+	player.visible = true
+	player.auto_pilot = false
+	Game.sleeping = false
 	player.stop()
 
 

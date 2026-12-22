@@ -82,3 +82,31 @@ static func card_column(parent: Node) -> VBoxContainer:
 	v.add_theme_constant_override("separation", 6)
 	c.add_child(v)
 	return v
+
+
+static func tabs(items: Array, current: String, on_pick: Callable) -> HBoxContainer:
+	## A row of tab buttons; items = [[id, label], ...].
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for t in items:
+		var b := button(t[1], on_pick.bind(t[0]))
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(0, 72)
+		b.add_theme_font_size_override("font_size", 24)
+		if t[0] == current:
+			b.add_theme_stylebox_override("normal", _box(Color("#5a1e1b"), RED))
+		row.add_child(b)
+	return row
+
+
+static func progress(value: float, height: int = 22) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.min_value = 0.0
+	bar.max_value = 1.0
+	bar.value = value
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, height)
+	bar.add_theme_stylebox_override("background", _box(Color("#2b2825"), Color("#4a443d"), 2, 0))
+	bar.add_theme_stylebox_override("fill", _box(RED, RED, 0, 0))
+	return bar

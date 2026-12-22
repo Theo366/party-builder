@@ -1,0 +1,56 @@
+[
+  {
+    "id": "first_comrade",
+    "name": "First comrade",
+    "description": "Recruit your first member.",
+    "type": "members",
+    "target": 1,
+    "reward_money": 0,
+    "reward_perk": true
+  },
+  {
+    "id": "first_group",
+    "name": "Study together",
+    "description": "Hold your first reading group.",
+    "type": "reading_groups",
+    "target": 1,
+    "reward_money": 10,
+    "reward_perk": false
+  },
+  {
+    "id": "circle",
+    "name": "A circle",
+    "description": "Reach 3 members besides you.",
+    "type": "members",
+    "target": 3,
+    "reward_money": 15,
+    "reward_perk": true
+  },
+  {
+    "id": "posters_25",
+    "name": "Paint the town",
+    "description": "Put up 25 posters.",
+    "type": "posters_put",
+    "target": 25,
+    "reward_money": 10,
+    "reward_perk": true
+  },
+  {
+    "id": "three_books",
+    "name": "Well read",
+    "description": "Finish 3 books yourself.",
+    "type": "books",
+    "target": 3,
+    "reward_money": 0,
+    "reward_perk": true
+  },
+  {
+    "id": "branch",
+    "name": "A branch",
+    "description": "Reach 10 members besides you. You can appoint a branch secretary later.",
+    "type": "members",
+    "target": 10,
+    "reward_money": 50,
+    "reward_perk": true
+  }
+]

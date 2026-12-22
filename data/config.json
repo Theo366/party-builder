@@ -10,8 +10,8 @@
   },
   "start_money": 20,
   "player_fee": 5,
-  "player_speed": 220,
-  "bike_speed_multiplier": 5,
+  "player_speed": 140,
+  "bike_speed_multiplier": 3,
   "talk_distance": 70,
   "conversation": {
     "base_questions": 3,
@@ -67,16 +67,48 @@
     "retry_after_hours": 3
   },
   "failed_ask_cooldown_hours": 24,
-  "indoors": {
-    "_about": "Residents go into buildings through their doors and come back out. Times in real seconds.",
-    "start_inside_share": 0.4,
-    "outside_seconds": [
-      20,
-      60
-    ],
-    "inside_seconds": [
-      15,
-      45
+  "movement": {
+    "_about": "Bike-like movement in pixels per second. Slowing down is quicker than speeding up.",
+    "acceleration": 420,
+    "deceleration": 900
+  },
+  "night": {
+    "_about": "The player heads home at go_home_hour and the night fast-forwards until wake_hour. Residents go home between 18:00 and 22:30.",
+    "go_home_hour": 22,
+    "wake_hour": 7,
+    "fast_forward_speed": 40,
+    "residents_home_from": "18:00",
+    "residents_home_by": "22:30",
+    "residents_wake_between": [
+      7,
+      9
     ]
+  },
+  "reading": {
+    "_about": "One book at a time. Progress fills with in-game time; after finishing, wait before starting the next.",
+    "cooldown_hours": 12
+  },
+  "reading_group_slots": [
+    10,
+    14,
+    18,
+    20
+  ],
+  "skill_points": {
+    "per_recruit": 1,
+    "per_book": 1
+  },
+  "residents": {
+    "_about": "How residents spend the day. Times in in-game hours.",
+    "linger_hours": [
+      0.5,
+      2.0
+    ],
+    "inside_hours": [
+      1.0,
+      3.0
+    ],
+    "visit_building_chance": 0.3,
+    "walk_speed": 50
   }
 }

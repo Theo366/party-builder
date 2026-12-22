@@ -1,5 +1,7 @@
 extends "res://scripts/ui/panel_base.gd"
-## Your own page, with tabs for stats, skills and perks.
+## Your own page: stats, skill tree, perks and party goals.
+
+const StatIcon = preload("res://scripts/ui/stat_icon.gd")
 
 var _tab := "stats"
 
@@ -12,16 +14,9 @@ func open_page() -> void:
 
 func _render() -> void:
 	UiKit.clear(content)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
-	for t in [["stats", "Stats"], ["skills", "Skills"], ["perks", "Perks"]]:
-		var b := UiKit.button(t[1], _switch.bind(t[0]))
-		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.toggle_mode = true
-		b.button_pressed = _tab == t[0]
-		tabs.add_child(b)
-	content.add_child(tabs)
+	var points := int(Game.player.get("skill_points", 0))
+	var skills_label := "Skills (%d)" % points if points > 0 else "Skills"
+	content.add_child(UiKit.tabs([["stats", "Stats"], ["skills", skills_label], ["perks", "Perks"], ["goals", "Goals"]], _tab, _switch))
 	match _tab:
 		"stats":
 			_stats()
@@ -29,6 +24,8 @@ func _render() -> void:
 			_skills()
 		"perks":
 			_perks()
+		"goals":
+			_goals()
 
 
 func _switch(tab: String) -> void:
@@ -38,51 +35,83 @@ func _switch(tab: String) -> void:
 
 func _stats() -> void:
 	var s: Dictionary = Game.player["stats"]
+	var help := {
+		"charisma": "Fewer people refuse to talk; more questions per conversation.",
+		"speaking": "Each good answer moves people further.",
+		"organisation": "Will matter for running branches and appointing secretaries.",
+	}
 	for stat in Game.STAT_NAMES:
 		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label("%s: %d" % [Game.STAT_NAMES[stat], s[stat]], 28))
-		col.add_child(UiKit.label(_stat_help(stat), 22, UiKit.QUIET))
-	var read: Array = []
-	for id in Game.player["books_read"]:
-		read.append(Data.books_by_id[id]["title"])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(StatIcon.make(stat, 30))
+		var l := UiKit.label("%s: %d" % [Game.STAT_NAMES[stat], s[stat]], 26)
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(l)
+		col.add_child(row)
+		col.add_child(UiKit.label(help[stat], 20, UiKit.QUIET))
 	var col := UiKit.card_column(content)
-	col.add_child(UiKit.label("Books read: %d" % read.size(), 28))
-	col.add_child(UiKit.label(", ".join(read) if not read.is_empty() else "None yet. Open Books to start reading.", 22, UiKit.QUIET))
-	content.add_child(UiKit.label("Your own fee: £%d a month" % Game.player["fee"], 22, UiKit.QUIET))
-
-
-func _stat_help(stat: String) -> String:
-	match stat:
-		"charisma":
-			return "Fewer people refuse to stop and talk, and you get more questions in a conversation."
-		"speaking":
-			return "Each good answer moves people further."
-		"organisation":
-			return "Will matter for running branches and appointing secretaries."
-	return ""
+	col.add_child(UiKit.label("Right now", 24, UiKit.RED.lightened(0.3)))
+	col.add_child(UiKit.label("%d questions per conversation · perfect answers move people up to %d%% · %d%% of people refuse to talk" % [Game.question_count(), roundi(Game.answer_impact()), roundi(Game.refusal_chance() * 100.0)], 20))
+	content.add_child(UiKit.label("Books read: %d · Your fee: £%d a month" % [Game.player["books_read"].size(), Game.player["fee"]], 20, UiKit.QUIET))
 
 
 func _skills() -> void:
-	var rows := [
-		["Questions per conversation", "%d" % Game.question_count()],
-		["Effect of a perfect answer", "up to %d%% interest" % roundi(Game.answer_impact())],
-		["Chance someone refuses to talk", "%d%%" % roundi(Game.refusal_chance() * 100.0)],
-	]
-	for r in rows:
-		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label(r[0], 24, UiKit.QUIET))
-		col.add_child(UiKit.label(r[1], 28))
-	content.add_child(UiKit.label("A skill tree for you and your comrades comes later.", 22, UiKit.QUIET))
+	var points := int(Game.player.get("skill_points", 0))
+	content.add_child(UiKit.label("%d skill point%s to spend. You earn one for each recruit and each book you finish." % [points, "" if points == 1 else "s"], 22, UiKit.QUIET))
+	for tier in [1, 2, 3]:
+		content.add_child(UiKit.label("Tier %d" % tier, 22, UiKit.QUIET))
+		for sk in Data.skill_tree:
+			if int(sk["tier"]) != tier:
+				continue
+			var skill: Dictionary = sk
+			var col := UiKit.card_column(content)
+			var learned: bool = skill["id"] in Game.player["skills"]
+			col.add_child(UiKit.label(skill["name"] + (" (learned)" if learned else ""), 24, UiKit.GOOD if learned else UiKit.INK))
+			col.add_child(UiKit.label(skill["description"], 20, UiKit.QUIET))
+			if not learned:
+				var reason := Game.can_learn_skill(skill)
+				var b := UiKit.button("Learn (1 point)" if reason == "" else reason, _learn.bind(skill))
+				b.custom_minimum_size = Vector2(0, 64)
+				b.disabled = reason != ""
+				col.add_child(b)
+
+
+func _learn(skill: Dictionary) -> void:
+	Game.learn_skill(skill)
+	_render()
 
 
 func _perks() -> void:
-	var perk_id: String = Game.player.get("perk", "")
-	if perk_id == "" or not Data.perks.has(perk_id):
+	var perks: Array = Game.player.get("perks", [])
+	if perks.is_empty():
 		content.add_child(UiKit.label("No perks yet.", 24, UiKit.QUIET))
-		return
-	var p: Dictionary = Data.perks[perk_id]
-	var col := UiKit.card_column(content)
-	col.add_child(UiKit.label(p["name"], 28, UiKit.RED.lightened(0.3)))
-	col.add_child(UiKit.label(p["description"], 22))
-	col.add_child(UiKit.label("Starting perk", 20, UiKit.QUIET))
-	content.add_child(UiKit.label("More perks are picked at party milestones.", 22, UiKit.QUIET))
+	for id in perks:
+		if not Data.perks.has(id):
+			continue
+		var p: Dictionary = Data.perks[id]
+		var col := UiKit.card_column(content)
+		col.add_child(UiKit.label(p["name"], 26, UiKit.RED.lightened(0.3)))
+		col.add_child(UiKit.label(p["description"], 20))
+		col.add_child(UiKit.label("Starting perk" if p.get("kind", "") == "starting" else "Earned from a party goal", 18, UiKit.QUIET))
+	content.add_child(UiKit.label("Reach party goals (Goals tab) to pick more perks.", 20, UiKit.QUIET))
+
+
+func _goals() -> void:
+	for g in Data.goals:
+		var goal: Dictionary = g
+		var done: bool = goal["id"] in Game.goals_done
+		var col := UiKit.card_column(content)
+		col.add_child(UiKit.label(goal["name"] + (" (done)" if done else ""), 24, UiKit.GOOD if done else UiKit.INK))
+		col.add_child(UiKit.label(goal["description"], 20, UiKit.QUIET))
+		var reward: Array = []
+		if float(goal.get("reward_money", 0)) > 0:
+			reward.append("£%d" % int(goal["reward_money"]))
+		if goal.get("reward_perk", false):
+			reward.append("a perk")
+		if not reward.is_empty():
+			col.add_child(UiKit.label("Reward: " + " and ".join(reward), 20, UiKit.QUIET))
+		if not done:
+			var p := float(Game.goal_progress(goal)) / float(goal["target"])
+			col.add_child(UiKit.progress(minf(p, 1.0), 18))
+			col.add_child(UiKit.label("%d / %d" % [mini(Game.goal_progress(goal), int(goal["target"])), int(goal["target"])], 18, UiKit.QUIET))

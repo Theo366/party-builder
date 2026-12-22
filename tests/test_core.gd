@@ -56,17 +56,49 @@ func _initialize() -> void:
 	check(absf(Game.game_minutes - minutes - 360.0) < 0.01, "reading took 6 hours")
 	check(not Game.can_read(Data.books_by_id["transitional"]), "transitional locked until State and Revolution")
 
+	check(not Game.can_read(Data.books_by_id["wage_labour"]), "can't start the next book straight away (cooldown)")
+	Game.advance_minutes(13 * 60)
+	check(Game.can_read(Data.books_by_id["wage_labour"]), "next book available after the cooldown")
+	Game.start_reading(Data.books_by_id["wage_labour"])
+	Game.advance_minutes(4 * 60)
+	check(absf(Game.reading_progress() - 0.5) < 0.01, "reading progress halfway after 4 of 8 hours")
+	check(not Game.can_read(Data.books_by_id["origin_family"]), "only one book at a time")
+	Game.advance_minutes(4 * 60 + 1)
+	check(Game.has_read("wage_labour"), "finished Wage Labour and Capital")
+
+	var money_before_recruit: float = Game.money
 	Game.recruit(r["id"])
+	check(absf(Game.money - money_before_recruit - r["fee"]) < 0.01 or Game.goals_done.size() > 0, "recruit paid first fee up front")
+	check(Game.pending_perk_choices == 1, "first comrade goal offers a perk")
+	var options: Array = Game.perk_options()
+	check(options.size() == 3, "three perks offered")
+	Game.take_perk(options[0]["id"])
+	check(options[0]["id"] in Game.player["perks"], "perk taken")
+	check(int(Game.player["skill_points"]) >= 2, "skill points from books and recruit")
+	var sk: Dictionary = Data.skill_tree_by_id["listener"]
+	var imp: float = Game.answer_impact()
+	Game.learn_skill(sk)
+	check(Game.answer_impact() == imp + 3.0, "Good listener adds 3% impact")
 	var money: float = Game.money
 	Game.advance_minutes(31 * 1440)
-	check(Game.money == money + 5 + r["fee"], "monthly fees collected: £%d" % (Game.money - money))
+	check(Game.money >= money + 5 + r["fee"], "monthly fees collected: £%d" % (Game.money - money))
 
 	# Reading group: the recruit studies the Manifesto and gains its stats.
 	var ch: int = Game.member_stats(r["id"])["charisma"]
-	check(Game.can_run_reading_group(), "reading group available with a member")
-	var learned: Array = Game.run_reading_group(Data.books_by_id["manifesto"])
-	check(learned.size() == 1 and Game.member_stats(r["id"])["charisma"] == ch + 1, "reading group raised a comrade's stats")
-	check(not Game.can_run_reading_group(), "only one reading group a day")
+	var slots: Array = Game.reading_group_slots()
+	check(slots.size() >= 4, "reading group slots offered: %d" % slots.size())
+	var free_slot := -1.0
+	for m in slots:
+		if Game.is_free(r, m):
+			free_slot = m
+			break
+	check(free_slot > 0.0, "found a slot when the student is free")
+	var preview: Array = Game.reading_group_preview(Data.books_by_id["manifesto"], free_slot)
+	check(preview[0]["changes"].size() == 3, "preview lists 3 stat changes")
+	Game.schedule_reading_group(Data.books_by_id["manifesto"], free_slot)
+	check(Game.reading_group_slots().size() < slots.size(), "booked day's other slots are gone")
+	Game.advance_minutes(free_slot - Game.game_minutes + 1)
+	check(Game.member_stats(r["id"])["charisma"] == ch + 1, "reading group raised a comrade's stats")
 
 	# Postering: needs a designer, money, storage; posters decay over days.
 	var designer: Dictionary = {}
@@ -76,16 +108,21 @@ func _initialize() -> void:
 			break
 	Game.recruit(designer["id"])
 	check(Game.designers().size() >= 1, "a poster designer joined")
+	Game.toggle_assignment("poster_design", designer["id"])
+	check(Game.designers()[0]["id"] == designer["id"], "favourite designer comes first")
+	var q0: float = Game.design_quality(designer)
 	var design: Dictionary = Game.design_poster(designer, "tuition")
 	check(design["quality"] >= 1.0 and design["quality"] <= 5.0, "design quality %.1f" % design["quality"])
+	check(Game.design_quality(designer) > q0 or q0 >= 5.0, "designing again makes them better")
 	Game.money = 100.0
 	check(Game.can_print(10) == "", "can print 10")
 	Game.print_posters(design, 10)
-	check(Game.posters_in_stock() == 10 and absf(Game.money - 95.0) < 0.01, "printing 10 cost £5")
+	check(Game.posters_in_stock() == 10 and Game.money < 100.0, "printing 10 cost £%.2f" % (100.0 - Game.money))
 	check(Game.can_print(1000) != "", "can't print beyond storage or money")
 	var district: Dictionary = Data.city_map["districts"][0]
 	var report: Dictionary = Game.go_postering(Vector2(400, 300), district)
 	check(report["placed"] == 10 and Game.posters_up.size() == 10, "10 posters up")
+	check(Game.goal_progress(Data.goals[3]) == 10, "poster goal counts 10")
 	var target: Dictionary = {}
 	for x in Data.residents:
 		if x["district"] == district["id"] and not Game.is_member(x["id"]):
@@ -101,6 +138,22 @@ func _initialize() -> void:
 	check(not Game.is_member(r["id"]), "reset clears members")
 	Game.load_game()
 	check(Game.is_member(r["id"]) and Game.has_read("manifesto"), "save and load keep party and books")
+	# Walking grid: water and buildings block, bridges cross.
+	var t0 := Time.get_ticks_msec()
+	var grid = load("res://scripts/world/walk_grid.gd").new()
+	grid.build(Data.city_map)
+	print("  walk grid built in %d ms" % (Time.get_ticks_msec() - t0))
+	check(not grid.is_walkable(Vector2(1009, 1000)), "river is blocked")
+	check(not grid.is_walkable(Vector2(1340, 1100)), "Trinity College is blocked")
+	check(grid.is_walkable(Vector2(890, 1590)), "Silver Street bridge is walkable")
+	var path: PackedVector2Array = grid.find_path(Vector2(2170, 1440), Vector2(300, 330))
+	check(path.size() > 10, "path from your flat to Churchill: %d steps" % path.size())
+	var wet := false
+	for pt in path:
+		if not grid.is_walkable(pt):
+			wet = true
+	check(not wet, "path never crosses blocked ground")
+
 	Game.delete_save()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)

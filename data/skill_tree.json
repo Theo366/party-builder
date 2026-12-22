@@ -1,0 +1,80 @@
+[
+  {
+    "id": "listener",
+    "name": "Good listener",
+    "tier": 1,
+    "requires": [],
+    "description": "Perfect answers move people 3% further.",
+    "effects": {
+      "impact_bonus": 3
+    }
+  },
+  {
+    "id": "approachable",
+    "name": "Approachable",
+    "tier": 1,
+    "requires": [],
+    "description": "5% fewer people refuse to talk.",
+    "effects": {
+      "refusal_bonus": -0.05
+    }
+  },
+  {
+    "id": "bookworm",
+    "name": "Bookworm",
+    "tier": 1,
+    "requires": [],
+    "description": "Read 25% faster.",
+    "effects": {
+      "reading_speed": 1.25
+    }
+  },
+  {
+    "id": "persuasive",
+    "name": "Persuasive",
+    "tier": 2,
+    "requires": [
+      "listener"
+    ],
+    "description": "One extra question in every conversation.",
+    "effects": {
+      "extra_questions": 1
+    }
+  },
+  {
+    "id": "night_owl",
+    "name": "Night owl",
+    "tier": 2,
+    "requires": [
+      "approachable"
+    ],
+    "description": "The police are 30% less likely to catch you postering.",
+    "effects": {
+      "police_multiplier": 0.7
+    }
+  },
+  {
+    "id": "organiser",
+    "name": "Natural organiser",
+    "tier": 2,
+    "requires": [
+      "bookworm"
+    ],
+    "description": "Everyone carries 3 more posters when postering.",
+    "effects": {
+      "posters_per_person_bonus": 3
+    }
+  },
+  {
+    "id": "orator",
+    "name": "Orator",
+    "tier": 3,
+    "requires": [
+      "persuasive"
+    ],
+    "description": "Perfect answers move people a further 5%.",
+    "effects": {
+      "impact_bonus": 5
+    }
+  }
+]

@@ -17,6 +17,10 @@ var residents: Array = []
 var residents_by_id: Dictionary = {}
 var city_map: Dictionary = {}
 var lines: Dictionary = {}
+var goals: Array = []
+var skill_tree: Array = []
+var skill_tree_by_id: Dictionary = {}
+var tasks: Array = []
 
 
 func _ready() -> void:
@@ -36,6 +40,10 @@ func load_all() -> void:
 	residents_by_id = _index(residents)
 	city_map = _load("map_cambridge.json")
 	lines = _load("refusal_lines.json")
+	goals = _load("goals.json")
+	skill_tree = _load("skill_tree.json")
+	skill_tree_by_id = _index(skill_tree)
+	tasks = _load("tasks.json")
 
 
 func name_of(table: Dictionary, id: String) -> String:

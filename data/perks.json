@@ -1,8 +1,86 @@
 [
-  {"id": "bike", "name": "Second-hand bike", "kind": "starting",
-   "description": "You start with a bike and move five times faster."},
-  {"id": "savings", "name": "Some savings", "kind": "starting",
-   "description": "You start with £60 more in the party treasury."},
-  {"id": "well_read", "name": "Well read", "kind": "starting",
-   "description": "You have already read The Communist Manifesto."}
+  {
+    "id": "bike",
+    "name": "Second-hand bike",
+    "kind": "starting",
+    "description": "You start with a bike and move three times faster.",
+    "effects": {}
+  },
+  {
+    "id": "savings",
+    "name": "Some savings",
+    "kind": "starting",
+    "description": "You start with \u00a360 more in the party treasury.",
+    "effects": {}
+  },
+  {
+    "id": "well_read",
+    "name": "Well read",
+    "kind": "starting",
+    "description": "You have already read The Communist Manifesto.",
+    "effects": {}
+  },
+  {
+    "id": "wheatpaste",
+    "name": "Strong wheatpaste",
+    "kind": "milestone",
+    "description": "Your posters are a third less likely to be torn down.",
+    "effects": {
+      "tear_multiplier": 0.67
+    }
+  },
+  {
+    "id": "su_contact",
+    "name": "Students' union contact",
+    "kind": "milestone",
+    "description": "Every student not yet in the party gets +10% interest.",
+    "effects": {
+      "student_interest_bonus": 10
+    }
+  },
+  {
+    "id": "print_coop",
+    "name": "Printing co-op",
+    "kind": "milestone",
+    "description": "Printing posters costs half as much.",
+    "effects": {
+      "print_cost_multiplier": 0.5
+    }
+  },
+  {
+    "id": "lookout",
+    "name": "A good lookout",
+    "kind": "milestone",
+    "description": "The police are half as likely to catch you postering.",
+    "effects": {
+      "police_multiplier": 0.5
+    }
+  },
+  {
+    "id": "study_space",
+    "name": "Library study space",
+    "kind": "milestone",
+    "description": "You read 50% faster.",
+    "effects": {
+      "reading_speed": 1.5
+    }
+  },
+  {
+    "id": "friendly_face",
+    "name": "Friendly face",
+    "kind": "milestone",
+    "description": "People are 10% less likely to refuse to talk.",
+    "effects": {
+      "refusal_bonus": -0.1
+    }
+  },
+  {
+    "id": "big_bag",
+    "name": "Big tote bags",
+    "kind": "milestone",
+    "description": "Everyone carries 5 more posters when postering.",
+    "effects": {
+      "posters_per_person_bonus": 5
+    }
+  }
 ]

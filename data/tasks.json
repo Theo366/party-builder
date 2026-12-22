@@ -1,0 +1,16 @@
+[
+  {
+    "id": "poster_design",
+    "name": "Design posters",
+    "skill": "poster_design",
+    "max": 1,
+    "description": "Your favourite designer makes every new poster. Designing again and again makes them better at it."
+  },
+  {
+    "id": "postering",
+    "name": "Postering crew",
+    "skill": "postering",
+    "max": 8,
+    "description": "Who goes out postering. If nobody is picked, everyone goes. Each outing makes them faster."
+  }
+]

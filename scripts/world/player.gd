@@ -1,12 +1,17 @@
 extends "res://scripts/world/person.gd"
-## The player's character: walks to a tapped point or follows the joystick.
+## The player's character. Moves like someone on a bike: speeds up gradually,
+## slows down faster, and can't pass through buildings or water. Tapping walks
+## along a path around obstacles; the joystick steers directly.
 
 signal arrived_at_resident(resident: Node2D)
+signal arrived_home
 
-var target_point = null           # Vector2 or null
+var walk: RefCounted              # the city's walking grid
 var target_resident: Node2D = null
 var joystick_vector := Vector2.ZERO
-var bounds := Rect2(0, 0, 2000, 2000)
+var velocity := Vector2.ZERO
+var auto_pilot := false           # true while walking home at night
+var _path := PackedVector2Array()
 
 
 func _ready() -> void:
@@ -14,56 +19,99 @@ func _ready() -> void:
 	label_text = "You"
 
 
-func speed() -> float:
-	var s := float(Data.config.get("player_speed", 200))
-	if Game.player.get("perk", "") == "bike":
-		s *= float(Data.config.get("bike_speed_multiplier", 5))
+func max_speed() -> float:
+	var s := float(Data.config.get("player_speed", 140))
+	if "bike" in Game.player.get("perks", []):
+		s *= float(Data.config.get("bike_speed_multiplier", 3))
 	return s
 
 
 func walk_to(point: Vector2) -> void:
+	if auto_pilot:
+		return
 	target_resident = null
-	target_point = point
+	_path = walk.find_path(position, point)
 
 
 func walk_to_resident(resident: Node2D) -> void:
+	if auto_pilot:
+		return
 	target_resident = resident
-	target_point = null
+	_path = walk.find_path(position, resident.position)
+
+
+func go_home(door: Vector2) -> void:
+	auto_pilot = true
+	target_resident = null
+	_path = walk.find_path(position, door)
 
 
 func stop() -> void:
-	target_point = null
+	_path = PackedVector2Array()
 	target_resident = null
 
 
 func _process(delta: float) -> void:
-	if Game.is_clock_paused():
+	if Game.is_clock_paused() or not visible:
 		return
+	var desired := Vector2.ZERO
 	var talk_distance := float(Data.config.get("talk_distance", 70))
-	var move := Vector2.ZERO
-	if joystick_vector.length() > 0.1:
+	if joystick_vector.length() > 0.1 and not auto_pilot:
 		stop()
-		move = joystick_vector
-	elif target_resident != null and not target_resident.can_be_tapped():
-		stop()
+		desired = joystick_vector.limit_length(1.0) * max_speed()
 	elif target_resident != null:
-		var to := target_resident.position - position
-		if to.length() <= talk_distance:
+		if not target_resident.can_be_tapped():
+			stop()
+		elif position.distance_to(target_resident.position) <= talk_distance:
 			var r := target_resident
 			stop()
+			velocity = Vector2.ZERO
 			arrived_at_resident.emit(r)
 		else:
-			move = to.normalized()
-	elif target_point != null:
-		var to: Vector2 = target_point - position
-		if to.length() < 6.0:
-			stop()
-		else:
-			move = to.normalized()
-	if move != Vector2.ZERO:
-		var step := move * speed() * delta
-		if target_point != null and step.length() > position.distance_to(target_point):
-			position = target_point
-		else:
-			position += step
-		position = position.clamp(bounds.position, bounds.end)
+			# Residents move, so re-plan the path now and then.
+			if _path.is_empty() or _path[_path.size() - 1].distance_to(target_resident.position) > 60.0:
+				_path = walk.find_path(position, target_resident.position)
+			desired = _steer()
+	elif not _path.is_empty():
+		desired = _steer()
+		if _path.is_empty() and auto_pilot:
+			auto_pilot = false
+			velocity = Vector2.ZERO
+			arrived_home.emit()
+			return
+	_apply_velocity(desired, delta)
+
+
+func _steer() -> Vector2:
+	## Head for the next waypoint, slowing down before the last one.
+	while _path.size() > 0 and position.distance_to(_path[0]) < 12.0:
+		_path.remove_at(0)
+	if _path.is_empty():
+		return Vector2.ZERO
+	var to := _path[0] - position
+	var speed := max_speed()
+	if _path.size() == 1:
+		var decel := float(Data.config["movement"]["deceleration"])
+		speed = minf(speed, sqrt(2.0 * decel * to.length()) + 20.0)
+	return to.normalized() * speed
+
+
+func _apply_velocity(desired: Vector2, delta: float) -> void:
+	var m: Dictionary = Data.config["movement"]
+	var rate := float(m["acceleration"]) if desired.length() > velocity.length() else float(m["deceleration"])
+	velocity = velocity.move_toward(desired, rate * delta)
+	if velocity.length() < 1.0:
+		velocity = Vector2.ZERO
+		return
+	var step := velocity * delta
+	var next := position + step
+	if walk.is_walkable(next):
+		position = next
+	elif walk.is_walkable(position + Vector2(step.x, 0)):
+		position += Vector2(step.x, 0)
+		velocity.y = 0
+	elif walk.is_walkable(position + Vector2(0, step.y)):
+		position += Vector2(0, step.y)
+		velocity.x = 0
+	else:
+		velocity = Vector2.ZERO

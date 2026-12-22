@@ -2,7 +2,10 @@ extends Node2D
 ## Draws the placeholder city from map data: districts, river, roads, landmarks.
 ## Real pixel-art tiles will replace this drawing later; the data stays the same.
 
+const WalkGrid = preload("res://scripts/world/walk_grid.gd")
+
 var map_data: Dictionary
+var walk := WalkGrid.new()
 
 
 var area_preview = null   # Vector2 or null: the postering area being chosen
@@ -11,6 +14,7 @@ var area_radius := 220.0
 
 func setup(data: Dictionary) -> void:
 	map_data = data
+	walk.build(data)
 	Game.posters_changed.connect(queue_redraw)
 	queue_redraw()
 
@@ -46,12 +50,41 @@ func door_of(landmark: Dictionary) -> Vector2:
 	return Vector2(r.position.x + r.size.x / 2.0, r.end.y)
 
 
+func player_home_door() -> Vector2:
+	for lm in map_data.get("landmarks", []):
+		if lm.get("kind", "") == "player_home":
+			return door_of(lm)
+	return Vector2(map_data.get("player_start", [0, 0])[0], map_data.get("player_start", [0, 0])[1])
+
+
+func home_door_of(resident: Dictionary) -> Vector2:
+	## A resident's home: their college if it is on the map, otherwise housing in their district.
+	var home: String = resident.get("home", "")
+	for lm in map_data.get("landmarks", []):
+		if home.begins_with(lm["name"]):
+			return door_of(lm)
+	var area := _rect(district_by_id(resident["district"])["rect"])
+	var fallback := []
+	for lm in map_data.get("landmarks", []):
+		if lm.get("kind", "") != "housing":
+			continue
+		for street in lm.get("streets", []):
+			if street in home:
+				return door_of(lm)
+		if area.has_point(_rect(lm["rect"]).get_center()):
+			fallback.append(door_of(lm))
+	if not fallback.is_empty():
+		return fallback[0]
+	var doors := doors_for(district_by_id(resident["district"]))
+	return doors[abs(hash(resident["id"])) % doors.size()]
+
+
 func doors_for(district: Dictionary) -> Array:
 	## Doors of the buildings in a district; the nearest building if it has none.
 	var area := _rect(district["rect"])
 	var out := []
 	for lm in map_data.get("landmarks", []):
-		if area.has_point(_rect(lm["rect"]).get_center()):
+		if lm.get("kind", "building") == "building" and area.has_point(_rect(lm["rect"]).get_center()):
 			out.append(door_of(lm))
 	if out.is_empty():
 		var best := Vector2.ZERO
@@ -80,6 +113,7 @@ func _draw() -> void:
 		draw_rect(r, Color(d["colour"]))
 		draw_rect(r, Color(1, 1, 1, 0.06), false, 4.0)
 	var river: Dictionary = map_data["river"]
+	draw_polyline(_points(river["points"]), Color("#1c2a32"), float(river["width"]) + 14.0)
 	draw_polyline(_points(river["points"]), Color(river["colour"]), float(river["width"]))
 	for road in map_data["roads"]:
 		var pts := _points(road["points"])
@@ -87,10 +121,17 @@ func _draw() -> void:
 		draw_polyline(pts, Color("#55524b"), 22.0)
 	for lm in map_data["landmarks"]:
 		var r := _rect(lm["rect"])
-		draw_rect(r, Color("#5e5a52"))
-		draw_rect(r, Color("#2a2825"), false, 4.0)
+		var kind: String = lm.get("kind", "building")
+		var fill := Color("#5e5a52")
+		if kind == "housing":
+			fill = Color("#4f4a44")
+		elif kind == "player_home":
+			fill = Color("#5a2a26")
+		draw_rect(r, fill)
+		draw_rect(r, Color("#1a1917"), false, 6.0)
 		var door := door_of(lm)
-		draw_rect(Rect2(door + Vector2(-14, -30), Vector2(28, 30)), Color("#c9a45c"))
+		var frame := Color("#e05a4f") if kind == "player_home" else Color("#c9a45c")
+		draw_rect(Rect2(door + Vector2(-14, -30), Vector2(28, 30)), frame)
 		draw_rect(Rect2(door + Vector2(-10, -26), Vector2(20, 26)), Color("#3b2414"))
 		draw_rect(Rect2(door + Vector2(-20, 0), Vector2(40, 6)), Color("#c9a45c"))
 		draw_string(font, r.position + Vector2(8, r.size.y / 2 + 8), lm["name"], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, 18, Color("#e8e0cf"))
