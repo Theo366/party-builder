@@ -115,17 +115,17 @@ func _initialize() -> void:
 
 	# Actions unlocked by skills and perks.
 	check(Growth.action_block_reason("speech", "market") == "Locked", "speeches locked at first")
-	Game.player["perks"].append("loudhailer")
+	Game.player["active_perks"].append("loudhailer")
 	check(Growth.action_block_reason("speech", "market") == "", "a perk unlocks speeches")
 	var sup: float = Growth.support_of("market")
 	Growth.do_action("speech", "market")
 	check(Growth.support_of("market") > sup, "a speech raises support")
 	check(Growth.action_block_reason("speech", "market") != "", "one speech a day")
-	Game.player["perks"].append("bucket")
+	Game.player["active_perks"].append("bucket")
 	var m0: float = Game.money
 	Growth.do_action("fundraiser", "")
 	check(Game.money > m0, "a fundraiser raises money")
-	Game.player["perks"].append("insomniacs")
+	Game.player["active_perks"].append("insomniacs")
 	Game.designs.append({"topic": "housing", "quality": 2.0, "designer": "", "stock": 20})
 	Growth.pick_poster_point = func(d: Dictionary) -> Vector2: return Vector2(d["rect"][0] + 10, d["rect"][1] + 10)
 	var crew_member: Dictionary = Game.members()[0]

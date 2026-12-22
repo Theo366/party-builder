@@ -58,7 +58,9 @@ func reset_state(starting_perk: String) -> void:
 		"stats": {"charisma": 1, "speaking": 1, "organisation": 1},
 		"books_read": [],
 		"perk": starting_perk,
-		"perks": [starting_perk] if starting_perk != "" else [],
+		"perks": [starting_perk] if starting_perk != "" else [],          # your collection
+		"active_perks": [starting_perk] if starting_perk != "" and not Data.perks.get(starting_perk, {}).get("one_off", false) else [],   # the ones in use
+		"ready_day": {},
 		"skills": ["start"],
 		"skill_points": 0,
 		"perk_points": 0,
@@ -69,6 +71,7 @@ func reset_state(starting_perk: String) -> void:
 		"fee": int(cfg.get("player_fee", 50)),
 	}
 	Growth.reset()
+	Social.reset()
 	resident_state = {}
 	for r in Data.residents:
 		add_resident_state(r)
@@ -214,7 +217,7 @@ func _month_index() -> int:
 
 func _effect_sources() -> Array:
 	var out := []
-	for id in player.get("perks", []):
+	for id in player.get("active_perks", []):
 		if Data.perks.has(id):
 			out.append(Data.perks[id].get("effects", {}))
 	for id in player.get("skills", []):
@@ -307,6 +310,7 @@ func recruit(resident_id: String, by: String = "") -> void:
 	recruited.emit(resident_id, by)
 	check_goals()
 	Growth.check_unlocks()
+	assign_specialists()
 	save_game()
 
 
@@ -546,19 +550,100 @@ func assigned(task_id: String) -> Array:
 
 
 func toggle_assignment(task_id: String, resident_id: String) -> void:
-	var task: Dictionary = {}
+	set_role(resident_id, "" if resident_id in assignments.get(task_id, []) else task_id)
+
+
+func task_by_id(task_id: String) -> Dictionary:
 	for t in Data.tasks:
 		if t["id"] == task_id:
-			task = t
-	var list: Array = assignments.get(task_id, [])
-	if resident_id in list:
-		list.erase(resident_id)
-	else:
+			return t
+	return {}
+
+
+func role_of(resident_id: String) -> String:
+	## Each comrade has at most one role; "" means they help out wherever needed.
+	for task_id in assignments:
+		if resident_id in assignments[task_id]:
+			return task_id
+	return ""
+
+
+func set_role(resident_id: String, task_id: String, manual: bool = true) -> void:
+	for k in assignments:
+		assignments[k].erase(resident_id)
+	if task_id != "":
+		var list: Array = assignments.get(task_id, [])
 		list.append(resident_id)
+		var task := task_by_id(task_id)
 		while list.size() > int(task.get("max", 99)):
 			list.pop_front()
-	assignments[task_id] = list
+		assignments[task_id] = list
+	if manual and resident_state.has(resident_id):
+		resident_state[resident_id]["manual_role"] = true
+	members_changed.emit()
 	save_game()
+
+
+func role_has_room(task: Dictionary) -> bool:
+	return assigned(task["id"]).size() < int(task.get("max", 99))
+
+
+func is_specialist(member: Dictionary, task: Dictionary) -> bool:
+	return member["skill"] == task.get("skill", "") or member["skill"] in task.get("also_skills", [])
+
+
+func specialty_role(member: Dictionary) -> String:
+	## The job matching someone's specialty, if it's open to them now.
+	for t in Data.tasks:
+		var task: Dictionary = t
+		if is_specialist(member, task) and Growth.can_do_task(member, task) == "" and role_has_room(task):
+			return task["id"]
+	return ""
+
+
+func assign_specialists() -> void:
+	## Comrades with a specialty go straight to that job, unless you've moved them yourself.
+	for m in members():
+		if role_of(m["id"]) == "" and not resident_state[m["id"]].get("manual_role", false):
+			var role := specialty_role(m)
+			if role != "":
+				set_role(m["id"], role, false)
+
+
+func best_role_for(member: Dictionary) -> String:
+	var role := specialty_role(member)
+	if role != "":
+		return role
+	var st := member_stats(member["id"])
+	var best := ""
+	var best_score := -1.0
+	for t in Data.tasks:
+		var task: Dictionary = t
+		if Growth.can_do_task(member, task) != "" or not role_has_room(task):
+			continue
+		var score := 0.0
+		match task["id"]:
+			"stall": score = int(st["charisma"]) * 1.2
+			"recruiting": score = int(st["charisma"]) + int(st["speaking"])
+			"paper_sales": score = int(st["speaking"]) * 1.3
+			"postering": score = int(st["organisation"]) * 1.1
+			"poster_design": score = (int(st["charisma"]) + int(st["speaking"])) * 0.5
+			"social_media": score = int(st["charisma"]) * 1.1
+		if score > best_score:
+			best_score = score
+			best = task["id"]
+	return best
+
+
+func auto_assign_all() -> int:
+	var n := 0
+	for m in members():
+		if role_of(m["id"]) == "":
+			var role := best_role_for(m)
+			if role != "":
+				set_role(m["id"], role, false)
+				n += 1
+	return n
 
 
 func task_xp(resident_id: String, task_id: String) -> int:
@@ -737,6 +822,37 @@ func designers() -> Array:
 	return out
 
 
+func ready_day(person_id: String, kind: String) -> int:
+	## The day someone can design again ("design") or make a post again ("post").
+	var table: Dictionary = player.get("ready_day", {}) if person_id == "you" else resident_state.get(person_id, {}).get("ready_day", {})
+	return int(table.get(kind, -1))
+
+
+func is_ready(person_id: String, kind: String) -> bool:
+	return day_number() >= ready_day(person_id, kind)
+
+
+func rest_text(person_id: String, kind: String) -> String:
+	var days := ready_day(person_id, kind) - day_number()
+	if days <= 0:
+		return "ready"
+	return "ready tomorrow" if days == 1 else "ready in %d days" % days
+
+
+func start_rest(person_id: String, kind: String) -> void:
+	## After a design or a post, a comrade needs 4-7 days before the next one.
+	var r: Array = Data.growth["social"]["cooldown_days"]
+	var days := maxi(1, roundi(_rng.randi_range(int(r[0]), int(r[1])) * pct("social_cooldown_pct")))
+	var table: Dictionary
+	if person_id == "you":
+		table = player.get("ready_day", {})
+		player["ready_day"] = table
+	else:
+		table = resident_state[person_id].get("ready_day", {})
+		resident_state[person_id]["ready_day"] = table
+	table[kind] = day_number() + days
+
+
 func design_quality(designer: Dictionary) -> float:
 	var st := member_stats(designer["id"])
 	var q := 1.0 + (int(st["charisma"]) + int(st["speaking"])) / 2.0 * 0.6
@@ -779,6 +895,8 @@ func current_designs() -> Array:
 func design_poster(designer: Dictionary, topic_id: String) -> Dictionary:
 	## One design per topic: a new design replaces the old one. Posters already
 	## printed from the old design stay in stock until they're used.
+	if not is_ready(designer["id"], "design"):
+		return {}
 	var design := {"topic": topic_id, "quality": design_quality(designer), "designer": designer["name"], "stock": 0,
 		"day": day_number(), "current": true}
 	var old := current_design(topic_id)
@@ -787,6 +905,7 @@ func design_poster(designer: Dictionary, topic_id: String) -> Dictionary:
 	designs.append(design)
 	_tidy_designs()
 	_add_task_xp(designer["id"], "poster_design")
+	start_rest(designer["id"], "design")
 	advance_minutes(float(poster_cfg()["design_hours"]) * 60.0)
 	save_game()
 	return design
@@ -1026,7 +1145,7 @@ func perk_draft() -> Array:
 	var ids: Array = player.get("perk_draft", [])
 	var valid := []
 	for id in ids:
-		if Data.perks.has(id) and not id in player["perks"]:
+		if Data.perks.has(id) and not id in player["perks"] and not perk_redundant(Data.perks[id]):
 			valid.append(id)
 	if valid.is_empty():
 		valid = _roll_draft()
@@ -1042,7 +1161,7 @@ func _roll_draft() -> Array:
 	var weights: Dictionary = cfg["rarity_weights"]
 	var pool := []
 	for p in Data.perks.values():
-		if p.get("kind", "") == "draft" and not p["id"] in player["perks"]:
+		if p.get("kind", "") == "draft" and not p["id"] in player["perks"] and not perk_redundant(p):
 			pool.append(p)
 	var picked := []
 	while picked.size() < int(cfg["draft_size"]) and not pool.is_empty():
@@ -1091,6 +1210,8 @@ func take_perk(perk_id: String) -> void:
 	player["perk_points"] = int(player["perk_points"]) - 1
 	pending_perk_choices = int(player["perk_points"])
 	player["perks"].append(perk_id)
+	if active_perks().size() < perk_slots() and not Data.perks[perk_id].get("one_off", false):
+		player["active_perks"].append(perk_id)
 	player["perk_draft"] = []
 	player["rerolls"] = 0
 	_apply_one_off_perk(perk_id)
@@ -1108,6 +1229,53 @@ func _apply_one_off_perk(perk_id: String) -> void:
 			if r["layer"] == pair[1] and not is_member(r["id"]):
 				var st: Dictionary = resident_state[r["id"]]
 				st["interest"] = minf(float(st["interest"]) + bonus, max_interest)
+
+
+func perk_redundant(perk: Dictionary) -> bool:
+	## A perk whose only point is unlocking things you already have is left out of drafts.
+	var unlocks := 0
+	var had := 0
+	for k in perk.get("effects", {}):
+		if String(k).begins_with("unlock_"):
+			unlocks += 1
+			if has_unlock(String(k).substr(7)):
+				had += 1
+	return unlocks > 0 and had == unlocks
+
+
+func perk_slots() -> int:
+	## 3 to start; some skill-tree nodes add one each.
+	var n := int(Data.growth["perks"].get("base_slots", 3))
+	for id in player.get("skills", []):
+		n += int(Data.skill_tree_by_id.get(id, {}).get("effects", {}).get("perk_slots", 0))
+	return n
+
+
+func active_perks() -> Array:
+	return player.get("active_perks", [])
+
+
+func is_perk_active(perk_id: String) -> bool:
+	return perk_id in active_perks()
+
+
+func set_perk_active(perk_id: String, on: bool) -> String:
+	## Perks in your collection can be switched in and out of the active slots.
+	if not perk_id in player.get("perks", []):
+		return "You don't have that perk"
+	if Data.perks.get(perk_id, {}).get("one_off", false):
+		return "That perk did its job when you took it"
+	var act: Array = player.get("active_perks", [])
+	if on and not perk_id in act:
+		if act.size() >= perk_slots():
+			return "All %d perk slots are full. Put one away first." % perk_slots()
+		act.append(perk_id)
+	elif not on:
+		act.erase(perk_id)
+	player["active_perks"] = act
+	player_changed.emit()
+	save_game()
+	return ""
 
 
 func effect_sum_of(perk_id: String, key: String) -> float:
@@ -1151,6 +1319,7 @@ func learn_skill(node: Dictionary) -> void:
 	player["skill_points"] = int(player["skill_points"]) - int(cost["points"])
 	money -= float(cost["money"])
 	player["skills"].append(node["id"])
+	assign_specialists()
 	money_changed.emit()
 	player_changed.emit()
 	skill_learned.emit(node["id"])
@@ -1177,6 +1346,7 @@ func save_game() -> void:
 		"goals_done": goals_done,
 		"pending_perk_choices": pending_perk_choices,
 		"growth": Growth.to_save(),
+		"social": Social.to_save(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -1205,6 +1375,15 @@ func load_game() -> bool:
 		if Data.perks.has(id):
 			perks.append(id)
 	player["perks"] = perks
+	if not parsed.get("player", {}).has("active_perks"):
+		player["active_perks"] = perks.filter(func(id): return not Data.perks[id].get("one_off", false)).slice(0, perk_slots())
+	var act := []
+	for id in player.get("active_perks", []):
+		if id in perks and not id in act:
+			act.append(id)
+	player["active_perks"] = act.slice(0, maxi(perk_slots(), 1))
+	if not player.has("ready_day"):
+		player["ready_day"] = {}
 	control_mode = parsed.get("control_mode", "tap")
 	speed_index = int(parsed.get("speed_index", 0))
 	designs = parsed.get("designs", [])
@@ -1218,6 +1397,7 @@ func load_game() -> bool:
 	goals_done = parsed.get("goals_done", [])
 	pending_perk_choices = int(player.get("perk_points", 0))
 	Growth.from_save(parsed.get("growth", {}))
+	Social.from_save(parsed.get("social", {}))
 	var saved: Dictionary = parsed.get("resident_state", {})
 	for id in saved:
 		if resident_state.has(id):

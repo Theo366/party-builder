@@ -79,6 +79,21 @@ func _draw() -> void:
 		"support":
 			draw_rect(Rect2(s * 0.14, s * 0.06, s * 0.08, s * 0.9), Color("#d8d0c0"))
 			draw_colored_polygon(PackedVector2Array([Vector2(s * 0.22, s * 0.08), Vector2(s * 0.92, s * 0.26), Vector2(s * 0.22, s * 0.46)]), Color("#d4302a"))
+		"phone":
+			draw_rect(Rect2(s * 0.26, s * 0.04, s * 0.48, s * 0.92), Color("#d8d0c0"))
+			draw_rect(Rect2(s * 0.31, s * 0.13, s * 0.38, s * 0.66), Color("#2a3a4a"))
+			draw_rect(Rect2(s * 0.36, s * 0.2, s * 0.28, s * 0.12), Color("#e0574c"))
+			draw_rect(Rect2(s * 0.36, s * 0.38, s * 0.28, s * 0.06), Color("#8aa0b4"))
+			draw_rect(Rect2(s * 0.36, s * 0.5, s * 0.2, s * 0.06), Color("#8aa0b4"))
+			draw_circle(Vector2(c.x, s * 0.87), s * 0.04, Color("#2a2420"))
+		"heart":
+			draw_circle(Vector2(s * 0.34, s * 0.36), s * 0.2, Color("#e0574c"))
+			draw_circle(Vector2(s * 0.66, s * 0.36), s * 0.2, Color("#e0574c"))
+			draw_colored_polygon(PackedVector2Array([Vector2(s * 0.15, s * 0.44), Vector2(s * 0.85, s * 0.44), Vector2(c.x, s * 0.9)]), Color("#e0574c"))
+		"eye":
+			draw_circle(c, s * 0.4, Color("#d8d0c0"))
+			draw_circle(c, s * 0.2, Color("#4a7fb0"))
+			draw_circle(c, s * 0.09, Color("#1a1917"))
 		"up":
 			draw_colored_polygon(PackedVector2Array([Vector2(c.x, s * 0.08), Vector2(s * 0.92, s * 0.55), Vector2(s * 0.08, s * 0.55)]), Color("#8fcf7a"))
 			draw_rect(Rect2(s * 0.36, s * 0.5, s * 0.28, s * 0.42), Color("#8fcf7a"))

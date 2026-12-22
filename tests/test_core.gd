@@ -96,8 +96,9 @@ func _initialize() -> void:
 	check(Game.can_learn_skill(Data.skill_tree_by_id["agitator_2"]) != "", "can't learn a skill that isn't next to one you have")
 	var sk: Dictionary = Data.skill_tree_by_id["agitator_1"]
 	var imp: float = Game.answer_impact()
+	var before_sum: float = Game.effect_sum("impact_pct")
 	Game.learn_skill(sk)
-	check(absf(Game.answer_impact() - imp * 1.03) < 0.01 or Game.answer_impact() >= float(Data.config["conversation"]["max_impact"]), "Sharper arguments adds 3%% impact (%.2f -> %.2f)" % [imp, Game.answer_impact()])
+	check(absf(Game.answer_impact() - imp * (1.0 + (before_sum + 3.0) / 100.0) / (1.0 + before_sum / 100.0)) < 0.01 or Game.answer_impact() >= float(Data.config["conversation"]["max_impact"]), "Sharper arguments adds 3%% impact (%.2f -> %.2f)" % [imp, Game.answer_impact()])
 	check(Game.skill_cost(Data.skill_tree_by_id["agitator_l4"])["money"] > 0, "far skills cost money")
 	check(Game.skill_cost(Data.skill_tree_by_id["agitator_l4"])["points"] == 3, "keystones cost 3 points")
 	var money: float = Game.money
@@ -138,8 +139,11 @@ func _initialize() -> void:
 			break
 	Game.recruit(designer["id"])
 	check(Game.designers().size() >= 1, "a poster designer joined")
-	Game.toggle_assignment("poster_design", designer["id"])
-	check(Game.designers()[0]["id"] == designer["id"], "favourite designer comes first")
+	Game.set_role(designer["id"], "poster_design")
+	var team_ids: Array = []
+	for m in Game.designers().slice(0, Game.assigned("poster_design").size()):
+		team_ids.append(m["id"])
+	check(designer["id"] in team_ids, "the design team comes first")
 	var q0: float = Game.design_quality(designer)
 	var design: Dictionary = Game.design_poster(designer, "tuition")
 	check(design["quality"] >= 1.0 and design["quality"] <= 5.0, "design quality %.1f" % design["quality"])

@@ -83,7 +83,7 @@ func build(data: Dictionary) -> void:
 					break
 			if not blocked and _distance_to_polyline(p, river_pts) <= river_half:
 				# Over water only the bridge deck is open; it is wider than the road.
-				on_bridge = road_d <= _bridge_half - 8.0
+				on_bridge = road_d <= _bridge_half - 14.0
 				if not on_bridge:
 					blocked = true
 				on_road = on_road or on_bridge

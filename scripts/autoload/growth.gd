@@ -218,6 +218,8 @@ func is_unlocked(id: String) -> bool:
 
 
 func task_available(task: Dictionary) -> bool:
+	if task.get("requires_action", "") != "" and not Game.has_unlock(task["requires_action"]):
+		return false
 	return task.get("requires_unlock", "") == "" or is_unlocked(task["requires_unlock"])
 
 
@@ -246,27 +248,55 @@ func _comrades_work() -> void:
 			var member: Dictionary = m
 			if can_do_task(member, task) != "" or _is_resting(member) or not Game.is_member(member["id"]):
 				continue
-			var first: String = member["name"].split(" ")[0]
-			var stats: Dictionary = Game.member_stats(member["id"])
-			match task["id"]:
-				"stall":
-					add_support(member["district"], (float(c["stall_support_base"]) + float(c["stall_support_per_charisma"]) * int(stats["charisma"])) * boost)
-					if not campaign.is_empty() and campaign["district"] == member["district"]:
-						add_pressure(float(cfg("campaigns")["pressure_per_stall"]) * boost)
-					if _rng.randf() < float(c["stall_contact_chance"]) * Game.pct("contact_pct"):
-						var who := spawn_contact(member["district"], "", 10.0)
-						if not who.is_empty():
-							add_report("%s's stall got %s interested. They're out in %s." % [first, who["name"], Game._district(member["district"]).get("name", "")], "good")
-				"recruiting":
-					_comrade_recruits(member, first, stats, boost * Game.pct("comrade_recruit_pct"))
-				"paper_sales":
-					var earned := (float(c["paper_money_base"]) + float(c["paper_money_per_speaking"]) * int(stats["speaking"])) * boost
-					Game.money += earned
-					Game.money_changed.emit()
-					add_support(member["district"], float(c["paper_support"]))
-					add_report("%s sold papers for £%d." % [first, roundi(earned)], "good")
-			Game._add_task_xp(member["id"], task["id"])
-			_change_commitment(member["id"], float(c["commitment_per_day_worked"]))
+			_do_job(member, task, boost, false)
+	# Comrades without a role pitch in here and there, which keeps them involved.
+	var helps := []
+	for t in Data.tasks:
+		if t["id"] in ["stall", "paper_sales"] and task_available(t):
+			helps.append(t)
+	for m in Game.members():
+		if Game.role_of(m["id"]) != "" or _is_resting(m) or _rng.randf() >= float(c.get("helper_chance", 0.0)):
+			continue
+		if not helps.is_empty() and (_rng.randf() < 0.6 or Game.posters_in_stock() == 0 or not pick_poster_point.is_valid()):
+			_do_job(m, helps[_rng.randi() % helps.size()], boost * float(c.get("helper_factor", 0.5)), true)
+		elif Game.posters_in_stock() > 0 and pick_poster_point.is_valid():
+			var put := 0
+			for k in 3:
+				if Game.place_one_poster(Game._district(m["district"]), pick_poster_point):
+					put += 1
+			if put > 0:
+				add_report("%s helped out and put up %d posters near home." % [m["name"].split(" ")[0], put], "")
+				_change_commitment(m["id"], float(c["commitment_per_day_worked"]))
+
+
+func _do_job(member: Dictionary, task: Dictionary, boost: float, helping: bool) -> void:
+	var c := cfg("comrades")
+	var first: String = member["name"].split(" ")[0]
+	var stats: Dictionary = Game.member_stats(member["id"])
+	if helping and task["id"] == "stall":
+		add_report("%s helped out at a street stall." % first, "")
+	elif helping:
+		first += " (helping out)"
+	match task["id"]:
+		"stall":
+			add_support(member["district"], (float(c["stall_support_base"]) + float(c["stall_support_per_charisma"]) * int(stats["charisma"])) * boost)
+			if not campaign.is_empty() and campaign["district"] == member["district"]:
+				add_pressure(float(cfg("campaigns")["pressure_per_stall"]) * boost)
+			if _rng.randf() < float(c["stall_contact_chance"]) * Game.pct("contact_pct"):
+				var who := spawn_contact(member["district"], "", 10.0)
+				if not who.is_empty():
+					add_report("%s's stall got %s interested. They're out in %s." % [first, who["name"], Game._district(member["district"]).get("name", "")], "good")
+		"recruiting":
+			_comrade_recruits(member, first, stats, boost * Game.pct("comrade_recruit_pct"))
+		"paper_sales":
+			var earned := (float(c["paper_money_base"]) + float(c["paper_money_per_speaking"]) * int(stats["speaking"])) * boost
+			Game.money += earned
+			Game.money_changed.emit()
+			add_support(member["district"], float(c["paper_support"]))
+			add_report("%s sold papers for £%d." % [first, roundi(earned)], "good")
+	if not helping:
+		Game._add_task_xp(member["id"], task["id"])
+	_change_commitment(member["id"], float(c["commitment_per_day_worked"]))
 
 
 func _comrade_recruits(member: Dictionary, first: String, stats: Dictionary, boost: float = 1.0) -> void:
@@ -891,14 +921,6 @@ var pick_poster_point: Callable   # set by the map: a street spot in a district
 
 
 func _passive_actions() -> void:
-	if Game.has_unlock("social_media"):
-		var a := act_cfg("social_media")
-		var skilled := 0
-		for m in Game.members():
-			if m["skill"] == "social_media":
-				skilled += 1
-		for id in support:
-			add_support(id, float(a["support_everywhere"]) + float(a["per_member_with_skill"]) * skilled)
 	if Game.has_unlock("night_crew") and Game.posters_in_stock() > 0 and pick_poster_point.is_valid():
 		var put := 0
 		for m in Game.assigned("postering"):
@@ -912,7 +934,9 @@ func _passive_actions() -> void:
 
 
 func new_day(day: int) -> void:
+	Game.assign_specialists()
 	_passive_actions()
+	Social.new_day()
 	_comrades_work()
 	_walk_ins()
 	_daily_support()

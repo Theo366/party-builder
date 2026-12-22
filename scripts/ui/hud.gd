@@ -39,6 +39,9 @@ var _banner_queue: Array = []
 var _menu_buttons: Array = []
 var goals: PanelContainer
 var skill_tree: PanelContainer
+var social: PanelContainer
+var phone_button: Button
+const StatIconScript = preload("res://scripts/ui/stat_icon.gd")
 var _perk_offer := false
 var _badges: Dictionary = {}   # menu prefix -> badge label
 
@@ -51,6 +54,7 @@ func _ready() -> void:
 	_build_top_bar()
 	_build_menu_buttons()
 	_build_corner_buttons()
+	_build_phone_button()
 	_build_reading_bar()
 	_build_notice()
 	_build_campaign_chip()
@@ -73,6 +77,8 @@ func _ready() -> void:
 	story = _add_panel("res://scripts/ui/story_panel.gd")
 	goals = _add_panel("res://scripts/ui/goals_panel.gd")
 	skill_tree = _add_panel("res://scripts/ui/skill_tree_panel.gd")
+	social = _add_panel("res://scripts/ui/social_panel.gd")
+	social.chat_requested.connect(func(id, text): conversation.open_chat(Data.residents_by_id[id], text))
 	Game.perk_choice_ready.connect(func(): _perk_offer = true)
 	Growth.unseen_changed.connect(_refresh_badges)
 	Game.player_changed.connect(_refresh_badges)
@@ -94,7 +100,7 @@ func _ready() -> void:
 
 
 func any_panel_open() -> bool:
-	for p in [conversation, books, party, settings, start, organise, you, perk_choice, report, story, goals, skill_tree]:
+	for p in [conversation, books, party, settings, start, organise, you, perk_choice, report, story, goals, skill_tree, social]:
 		if p.is_open():
 			return true
 	return false
@@ -102,7 +108,7 @@ func any_panel_open() -> bool:
 
 func close_menus() -> void:
 	## Shuts optional menus (used when you head home for the night).
-	for p in [books, party, settings, organise, you, goals, skill_tree]:
+	for p in [books, party, settings, organise, you, goals, skill_tree, social]:
 		if p.is_open():
 			p.close_panel()
 	if area_bar.is_open():
@@ -111,7 +117,7 @@ func close_menus() -> void:
 
 func refresh_controls() -> void:
 	joystick.visible = Game.control_mode == "joystick"
-	joystick.position = Vector2(40, get_viewport().get_visible_rect().size.y - 300)
+	joystick.position = Vector2(40, get_viewport().get_visible_rect().size.y - 400)
 
 
 func show_notice(text: String) -> void:
@@ -402,6 +408,25 @@ func _build_corner_buttons() -> void:
 	root.add_child(party_button)
 	_menu_buttons.append(party_button)
 	_add_badge(party_button, "party")
+
+
+func _build_phone_button() -> void:
+	## Bottom left: the party's social media.
+	var b := UiKit.button("", _guarded(func(): social.open_phone()))
+	b.custom_minimum_size = Vector2(96, 96)
+	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	b.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	b.offset_left = 16
+	b.offset_right = 112
+	b.offset_top = -112
+	b.offset_bottom = -16
+	var icon := StatIconScript.make("phone", 64)
+	icon.position = Vector2(16, 16)
+	b.add_child(icon)
+	root.add_child(b)
+	_menu_buttons.append(b)
+	_add_badge(b, "social")
+	phone_button = b
 
 
 func _build_notice() -> void:

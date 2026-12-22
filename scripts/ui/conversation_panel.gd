@@ -5,7 +5,10 @@ extends "res://scripts/ui/panel_base.gd"
 
 signal finished
 
-var resident: Node2D
+var resident: Node2D = null
+var _data: Dictionary = {}
+var _chat := false          # true when answering a social media message
+var _opener := ""
 var questions: Array = []
 var index := 0
 var interest := 0.0
@@ -14,7 +17,9 @@ var interest := 0.0
 func open_for(resident_node: Node2D) -> void:
 	resident = resident_node
 	resident.frozen = true
-	var data: Dictionary = resident.data
+	_data = resident.data
+	_chat = false
+	var data: Dictionary = _data
 	set_title(data["name"])
 	if Game.is_member(data["id"]):
 		_show_member_card()
@@ -24,9 +29,21 @@ func open_for(resident_node: Node2D) -> void:
 	open_panel()
 
 
+func open_chat(data: Dictionary, opener: String) -> void:
+	## The same conversation, by message: someone who found the party online.
+	resident = null
+	_data = data
+	_chat = true
+	_opener = opener
+	set_title(data["name"] + " (message)")
+	interest = float(Game.resident_state[data["id"]]["interest"])
+	_show_intro()
+	open_panel()
+
+
 func _header() -> void:
 	UiKit.clear(content)
-	var d: Dictionary = resident.data
+	var d: Dictionary = _data
 	var topics: Array = []
 	for t in d["topics"]:
 		topics.append(Data.name_of(Data.topics, t))
@@ -41,23 +58,25 @@ func _interest_label() -> Label:
 func _show_intro() -> void:
 	## Shows how open someone is before committing, so you can walk away for free.
 	_header()
+	if _chat:
+		content.add_child(UiKit.label("“%s”" % _opener, 28))
 	content.add_child(_interest_label())
 	var hint := "Very unlikely to join right now. Posters on their topics can soften them up first." if interest < 20.0 \
 		else ("Might be persuaded." if interest < 50.0 else "Seems open to the idea.")
 	content.add_child(UiKit.label(hint, 24, UiKit.QUIET))
-	content.add_child(UiKit.button("Start talking", _start_conversation))
+	content.add_child(UiKit.button("Reply" if _chat else "Start talking", _start_conversation))
 	if Game.has_unlock("quick_ask"):
 		content.add_child(UiKit.button("Quick ask: skip the questions", _quick_ask))
 
 
 func _quick_ask() -> void:
 	## Plays the questions automatically with good (not perfect) answers, then asks.
-	var id: String = resident.data["id"]
+	var id: String = _data["id"]
 	Game.mark_talked(id)
 	Growth.on_conversation(id)
 	var before := interest
 	var quality := float(Data.config["conversation"].get("quick_ask_answer_quality", 0.75))
-	for q in Game.pick_questions(resident.data):
+	for q in Game.pick_questions(_data):
 		interest = Game.interest_after_answer(interest, quality)
 	Game.set_interest(id, interest)
 	_header()
@@ -67,10 +86,10 @@ func _quick_ask() -> void:
 
 
 func _start_conversation() -> void:
-	questions = Game.pick_questions(resident.data)
+	questions = Game.pick_questions(_data)
 	index = 0
-	Game.mark_talked(resident.data["id"])
-	Growth.on_conversation(resident.data["id"])
+	Game.mark_talked(_data["id"])
+	Growth.on_conversation(_data["id"])
 	_show_question()
 
 
@@ -88,7 +107,7 @@ func _show_question() -> void:
 func _on_answer(answer: Dictionary) -> void:
 	var before := interest
 	interest = Game.interest_after_answer(interest, float(answer["quality"]))
-	Game.set_interest(resident.data["id"], interest)
+	Game.set_interest(_data["id"], interest)
 	_header()
 	content.add_child(_interest_label())
 	content.add_child(UiKit.label("“%s”" % answer.get("reaction", "..."), 30))
@@ -108,22 +127,32 @@ func _on_answer(answer: Dictionary) -> void:
 
 
 func _ask_to_join() -> void:
-	var d: Dictionary = resident.data
+	var d: Dictionary = _data
 	_header()
+	if _chat:
+		Social.remove_message(d["id"])
 	if Game.roll_recruit(interest):
+		if _chat:
+			Game.advance_minutes(float(Data.growth["social"]["meet_minutes"]))
 		Game.recruit(d["id"])
-		resident.refresh()
-		content.add_child(UiKit.label("%s joins the party!" % d["name"], 32, UiKit.GOOD))
+		if resident:
+			resident.refresh()
+		if _chat:
+			content.add_child(UiKit.label("You met %s from social media for a coffee (1 hour), and they joined the party!" % d["name"].split(" ")[0], 30, UiKit.GOOD))
+		else:
+			content.add_child(UiKit.label("%s joins the party!" % d["name"], 32, UiKit.GOOD))
 		content.add_child(UiKit.label("Skill: %s. Monthly fee: £%d. Lives at %s." % [Data.name_of(Data.skills, d["skill"]), d["fee"], d["home"]], 24))
 	else:
 		Game.start_cooldown(d["id"])
 		Sfx.play("fail")
 		content.add_child(UiKit.label("%s isn't ready to join yet." % d["name"], 32, UiKit.BAD))
+		if _chat:
+			content.add_child(UiKit.label("They're out in %s if you want to find them later." % Game._district(d["district"]).get("name", "town"), 22, UiKit.QUIET))
 		content.add_child(UiKit.label("Their interest stays at %d%%. They won't want to be asked again for a day." % roundi(interest), 24, UiKit.QUIET))
 
 
 func _show_member_card() -> void:
-	var d: Dictionary = resident.data
+	var d: Dictionary = _data
 	_header()
 	content.add_child(UiKit.label("Comrade", 26, UiKit.GOOD))
 	content.add_child(UiKit.label("Skill: " + Data.name_of(Data.skills, d["skill"]), 26))

@@ -13,7 +13,8 @@
   "kind": "starting",
   "rarity": "common",
   "description": "You start with £400 more in the party treasury.",
-  "effects": {}
+  "effects": {},
+  "one_off": true
  },
  {
   "id": "well_read",
@@ -21,7 +22,8 @@
   "kind": "starting",
   "rarity": "common",
   "description": "You have already read The Communist Manifesto.",
-  "effects": {}
+  "effects": {},
+  "one_off": true
  },
  {
   "id": "old_comrade",
@@ -29,7 +31,8 @@
   "kind": "starting",
   "rarity": "common",
   "description": "A friend from your last group lives nearby and is very keen to join (80% interest).",
-  "effects": {}
+  "effects": {},
+  "one_off": true
  },
  {
   "id": "union_family",
@@ -39,7 +42,8 @@
   "description": "Your family were union people. Service workers start with +10% interest.",
   "effects": {
    "service_interest_bonus": 10
-  }
+  },
+  "one_off": true
  },
  {
   "id": "activist_past",
@@ -47,7 +51,8 @@
   "kind": "starting",
   "rarity": "common",
   "description": "You've done this before: start with 3 skill points.",
-  "effects": {}
+  "effects": {},
+  "one_off": true
  },
  {
   "id": "wheatpaste",
@@ -56,8 +61,10 @@
   "rarity": "common",
   "description": "Posters are 30% less likely to be torn down.",
   "effects": {
-   "tear_pct": -30
-  }
+   "tear_pct": -30,
+   "print_pct": 10
+  },
+  "drawback": "Paste costs extra: printing 10% dearer."
  },
  {
   "id": "print_coop",
@@ -66,8 +73,10 @@
   "rarity": "common",
   "description": "A friendly print shop: printing 40% cheaper.",
   "effects": {
-   "print_pct": -40
-  }
+   "print_pct": -40,
+   "poster_quality": -0.3
+  },
+  "drawback": "Cheap paper: designs are 0.3 worse."
  },
  {
   "id": "lookout",
@@ -76,8 +85,10 @@
   "rarity": "common",
   "description": "Someone always keeps watch: 50% less chance of a police fine.",
   "effects": {
-   "police_pct": -50
-  }
+   "police_pct": -50,
+   "posters_per_person_bonus": -2
+  },
+  "drawback": "One less pair of hands: everyone carries 2 fewer posters."
  },
  {
   "id": "study_space",
@@ -86,8 +97,10 @@
   "rarity": "common",
   "description": "Read 50% faster.",
   "effects": {
-   "reading_pct": 50
-  }
+   "reading_pct": 50,
+   "walk_pct": -10
+  },
+  "drawback": "Always in the library: walk 10% slower."
  },
  {
   "id": "friendly_face",
@@ -96,8 +109,10 @@
   "rarity": "common",
   "description": "10% fewer people refuse to talk.",
   "effects": {
-   "refusal_bonus": -0.1
-  }
+   "refusal_bonus": -0.1,
+   "impact_pct": -5
+  },
+  "drawback": "Too nice: good answers move people 5% less."
  },
  {
   "id": "big_bag",
@@ -106,8 +121,10 @@
   "rarity": "common",
   "description": "Everyone carries 5 more posters.",
   "effects": {
-   "posters_per_person_bonus": 5
-  }
+   "posters_per_person_bonus": 5,
+   "walk_pct": -10
+  },
+  "drawback": "Heavy bag: walk 10% slower."
  },
  {
   "id": "su_contact",
@@ -116,8 +133,11 @@
   "rarity": "common",
   "description": "Every student not yet in the party gets +10% interest.",
   "effects": {
-   "student_interest_bonus": 10
-  }
+   "student_interest_bonus": 10,
+   "service_interest_bonus": -5
+  },
+  "drawback": "Seen as a student thing: service workers get -5% interest.",
+  "one_off": true
  },
  {
   "id": "tea",
@@ -126,8 +146,10 @@
   "rarity": "common",
   "description": "Reading groups give +4 commitment.",
   "effects": {
-   "reading_commitment_bonus": 4
-  }
+   "reading_commitment_bonus": 4,
+   "fee_pct": -3
+  },
+  "drawback": "Tea isn't free: 3% less from fees."
  },
  {
   "id": "shoes",
@@ -136,8 +158,10 @@
   "rarity": "common",
   "description": "Walk 20% faster.",
   "effects": {
-   "walk_pct": 20
-  }
+   "walk_pct": 20,
+   "refusal_bonus": 0.03
+  },
+  "drawback": "Always in a hurry: 3% more people refuse to talk."
  },
  {
   "id": "group_chat",
@@ -146,29 +170,34 @@
   "rarity": "common",
   "description": "Commitment fades 25% slower.",
   "effects": {
-   "drift_pct": -25
-  }
+   "drift_pct": -25,
+   "job_pct": -5
+  },
+  "drawback": "Too much chatting: daily jobs 5% worse."
  },
  {
   "id": "straight_talker",
   "name": "Straight talker",
   "kind": "draft",
-  "rarity": "common",
+  "rarity": "rare",
   "description": "Unlocks Quick ask: skip the questions and roll for a yes straight away.",
   "effects": {
-   "unlock_quick_ask": 1
-  }
+   "unlock_quick_ask": 1,
+   "impact_pct": -10
+  },
+  "drawback": "Blunt: good answers move people 10% less."
  },
  {
   "id": "agitprop",
   "name": "Agitprop",
   "kind": "draft",
   "rarity": "rare",
-  "description": "Posters give 50% more interest, but 20% more get torn down.",
+  "description": "Posters give 50% more interest.",
   "effects": {
    "poster_interest_pct": 50,
    "tear_pct": 20
-  }
+  },
+  "drawback": "20% more get torn down."
  },
  {
   "id": "dialectician",
@@ -177,8 +206,10 @@
   "rarity": "rare",
   "description": "Good answers move people 15% further.",
   "effects": {
-   "impact_pct": 15
-  }
+   "impact_pct": 15,
+   "refusal_bonus": 0.05
+  },
+  "drawback": "You lecture people: 5% more refuse to talk."
  },
  {
   "id": "local_celebrity",
@@ -187,19 +218,22 @@
   "rarity": "rare",
   "description": "All support gains +20%.",
   "effects": {
-   "support_pct": 20
-  }
+   "support_pct": 20,
+   "police_pct": 25
+  },
+  "drawback": "The police know your face: 25% more fines."
  },
  {
   "id": "hardship_fund",
   "name": "Hardship fund",
   "kind": "draft",
   "rarity": "rare",
-  "description": "Commitment fades 40% slower and comrades pay 5% more.",
+  "description": "Commitment fades 40% slower.",
   "effects": {
    "drift_pct": -40,
-   "fee_pct": 5
-  }
+   "fee_pct": -10
+  },
+  "drawback": "Fees go into the fund: 10% less from fees."
  },
  {
   "id": "allotment",
@@ -208,8 +242,10 @@
   "rarity": "rare",
   "description": "Supporters donate 30% more.",
   "effects": {
-   "donation_pct": 30
-  }
+   "donation_pct": 30,
+   "job_pct": -10
+  },
+  "drawback": "Comrades spend time gardening: daily jobs 10% worse."
  },
  {
   "id": "loudhailer",
@@ -218,8 +254,10 @@
   "rarity": "rare",
   "description": "Unlocks street speeches.",
   "effects": {
-   "unlock_speech": 1
-  }
+   "unlock_speech": 1,
+   "refusal_bonus": 0.05
+  },
+  "drawback": "Loud: 5% more people refuse to talk."
  },
  {
   "id": "leftover_flyers",
@@ -228,8 +266,10 @@
   "rarity": "rare",
   "description": "Unlocks flyering.",
   "effects": {
-   "unlock_flyering": 1
-  }
+   "unlock_flyering": 1,
+   "poster_interest_pct": -10
+  },
+  "drawback": "Old flyers: posters give 10% less interest."
  },
  {
   "id": "bucket",
@@ -238,53 +278,59 @@
   "rarity": "rare",
   "description": "Unlocks fundraisers.",
   "effects": {
-   "unlock_fundraiser": 1
-  }
+   "unlock_fundraiser": 1,
+   "donation_pct": -15
+  },
+  "drawback": "People feel asked enough: donations 15% lower."
  },
  {
   "id": "vanguard",
   "name": "Vanguard discipline",
   "kind": "draft",
   "rarity": "legendary",
-  "description": "Comrades' daily jobs work 50% better, but commitment fades 50% faster.",
+  "description": "Comrades' daily jobs work 50% better.",
   "effects": {
    "job_pct": 50,
    "drift_pct": 50
-  }
+  },
+  "drawback": "Commitment fades 50% faster."
  },
  {
   "id": "mass_line",
   "name": "Mass line",
   "kind": "draft",
   "rarity": "legendary",
-  "description": "All support gains +40%, but your arguments move people 10% less.",
+  "description": "All support gains +40%.",
   "effects": {
    "support_pct": 40,
    "impact_pct": -10
-  }
+  },
+  "drawback": "Your arguments move people 10% less."
  },
  {
   "id": "charismatic",
   "name": "Charismatic leader",
   "kind": "draft",
   "rarity": "legendary",
-  "description": "+2 questions per conversation and 15% fewer refusals, but comrades recruit 30% worse.",
+  "description": "+2 questions per conversation and 15% fewer refusals.",
   "effects": {
    "extra_questions": 2,
    "refusal_bonus": -0.15,
    "comrade_recruit_pct": -30
-  }
+  },
+  "drawback": "Comrades recruit 30% worse."
  },
  {
   "id": "popular_front",
   "name": "Popular front",
   "kind": "draft",
   "rarity": "legendary",
-  "description": "Rival groups are 30% slower, but campaigns get 10% less pressure from you.",
+  "description": "Rival groups are 30% slower.",
   "effects": {
    "rival_pct": -30,
    "pressure_pct": -10
-  }
+  },
+  "drawback": "Campaigns get 10% less pressure from you."
  },
  {
   "id": "insomniacs",
@@ -294,7 +340,9 @@
   "description": "Unlocks the night crew, and the police almost never catch them (60% fewer fines).",
   "effects": {
    "unlock_night_crew": 1,
-   "police_pct": -60
-  }
+   "police_pct": -60,
+   "drift_pct": 20
+  },
+  "drawback": "Tired comrades: commitment fades 20% faster."
  }
 ]
