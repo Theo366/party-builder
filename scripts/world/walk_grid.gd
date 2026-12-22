@@ -14,6 +14,8 @@ var _river := PackedVector2Array()
 var _river_half := 23.0
 var _road_half := 16.0
 var _size := Vector2.ZERO
+var boundary := PackedVector2Array()        # edge of the playable area
+var _boundary_inner := PackedVector2Array() # a little inside it, for the body and the grid
 
 
 func build(data: Dictionary) -> void:
@@ -46,6 +48,10 @@ func build(data: Dictionary) -> void:
 	for road in data["roads"]:
 		roads.append(_points(road["points"]))
 	_roads = roads
+	boundary = _points(data.get("boundary", {}).get("points", []))
+	if boundary.size() >= 3:
+		var shrunk := Geometry2D.offset_polygon(boundary, -14.0)
+		_boundary_inner = shrunk[0] if not shrunk.is_empty() else boundary
 	for x in astar.region.size.x:
 		for y in astar.region.size.y:
 			var id := Vector2i(x, y)
@@ -61,6 +67,8 @@ func build(data: Dictionary) -> void:
 					blocked = true
 					break
 			if not blocked and not on_road and _distance_to_polyline(p, river_pts) <= river_half:
+				blocked = true
+			if not blocked and not inside_boundary(p):
 				blocked = true
 			if blocked:
 				astar.set_point_solid(id, true)
@@ -79,9 +87,17 @@ func to_world(c: Vector2i) -> Vector2:
 	return Vector2(c.x * cell + cell / 2.0, c.y * cell + cell / 2.0)
 
 
+func inside_boundary(p: Vector2) -> bool:
+	if _boundary_inner.size() < 3:
+		return true
+	return Geometry2D.is_point_in_polygon(p, _boundary_inner)
+
+
 func is_walkable(p: Vector2, radius: float = 0.0) -> bool:
 	## Exact test against the real shapes: smooth edges, no staircase.
 	if p.x < radius or p.y < radius or p.x > _size.x - radius or p.y > _size.y - radius:
+		return false
+	if not inside_boundary(p):
 		return false
 	for b in _buildings:
 		if b.grow(radius).has_point(p):

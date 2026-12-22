@@ -101,6 +101,9 @@ func from_save(d: Dictionary) -> void:
 	story_queue = d.get("story_queue", [])
 	unseen = d.get("unseen", {})
 	for r in d.get("extra_residents", []):
+		# People saved before a price change keep a fee inside their layer's range.
+		var fees: Array = Data.layers.get(r["layer"], {}).get("fee_range", [0, 0])
+		r["fee"] = clampi(int(r["fee"]), int(fees[0]), int(fees[1]))
 		_add_resident(r)
 
 

@@ -168,10 +168,10 @@ func _initialize() -> void:
 	var grid = load("res://scripts/world/walk_grid.gd").new()
 	grid.build(Data.city_map)
 	print("  walk grid built in %d ms" % (Time.get_ticks_msec() - t0))
-	check(not grid.is_walkable(Vector2(1009, 1000)), "river is blocked")
-	check(not grid.is_walkable(Vector2(1340, 1100)), "Trinity College is blocked")
-	check(grid.is_walkable(Vector2(890, 1590)), "Silver Street bridge is walkable")
-	var path: PackedVector2Array = grid.find_path(Vector2(2170, 1440), Vector2(300, 330))
+	check(not grid.is_walkable(Vector2(1259, 1250)), "river is blocked")
+	check(not grid.is_walkable(Vector2(1590, 1350)), "Trinity College is blocked")
+	check(grid.is_walkable(Vector2(1140, 1840)), "Silver Street bridge is walkable")
+	var path: PackedVector2Array = grid.find_path(Vector2(2420, 1690), Vector2(550, 580))
 	check(path.size() > 10, "path from your flat to Churchill: %d steps" % path.size())
 	var wet := false
 	for pt in path:

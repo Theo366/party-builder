@@ -60,7 +60,7 @@ func reset_state(starting_perk: String) -> void:
 		"skill_points": 0,
 		"reading": {},
 		"reading_cooldown_until": -1.0,
-		"fee": int(cfg.get("player_fee", 5)),
+		"fee": int(cfg.get("player_fee", 50)),
 	}
 	Growth.reset()
 	resident_state = {}
@@ -453,6 +453,14 @@ func reading_group_preview(book: Dictionary, minute: float) -> Array:
 	return out
 
 
+func members_who_havent_read(book_id: String) -> int:
+	var n := 0
+	for m in members():
+		if not book_id in resident_state[m["id"]]["books_read"]:
+			n += 1
+	return n
+
+
 func schedule_reading_group(book: Dictionary, minute: float) -> void:
 	scheduled_groups.append({"book": book["id"], "minute": minute})
 	save_game()
@@ -472,13 +480,11 @@ func _hold_group(book: Dictionary, minute: float) -> void:
 	var improved := []
 	var came := 0
 	for m in members():
-		if not is_free(m, minute):
+		var st: Dictionary = resident_state[m["id"]]
+		if not is_free(m, minute) or book["id"] in st["books_read"]:
 			continue
 		came += 1
 		Growth.on_reading_group(m["id"])
-		var st: Dictionary = resident_state[m["id"]]
-		if book["id"] in st["books_read"]:
-			continue
 		st["books_read"].append(book["id"])
 		for stat in book.get("gains", {}):
 			st["stats"][stat] = int(st["stats"].get(stat, 0)) + int(book["gains"][stat])
@@ -982,6 +988,7 @@ func load_game() -> bool:
 	game_minutes = float(parsed.get("game_minutes", 0.0))
 	money = float(parsed.get("money", money))
 	player.merge(parsed.get("player", {}), true)
+	player["fee"] = int(Data.config.get("player_fee", 50))
 	control_mode = parsed.get("control_mode", "tap")
 	speed_index = int(parsed.get("speed_index", 0))
 	designs = parsed.get("designs", [])

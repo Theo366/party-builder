@@ -144,11 +144,14 @@ func _rally(district_id: String) -> void:
 func _choose_book() -> void:
 	set_title("Reading group")
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Which book will the group discuss?", 26))
+	content.add_child(UiKit.label("Which book will the group discuss? Comrades who have already read a book don't study it again.", 24))
 	for b in Data.books:
 		if Game.has_read(b["id"]):
 			var book: Dictionary = b
-			content.add_child(UiKit.button(book["title"], _choose_slot.bind(book)))
+			var fresh := Game.members_who_havent_read(book["id"])
+			var btn := UiKit.button("%s · %d comrade%s haven't read it" % [book["title"], fresh, "" if fresh == 1 else "s"] if fresh > 0 else "%s · everyone has read it" % book["title"], _choose_slot.bind(book))
+			btn.disabled = fresh == 0
+			content.add_child(btn)
 	content.add_child(UiKit.button("Back", open_list))
 
 
@@ -163,11 +166,9 @@ func _choose_slot(book: Dictionary) -> void:
 		var coming := 0
 		var gaining := 0
 		for p in preview:
-			if p["free"]:
-				coming += 1
-				if not p["changes"].is_empty():
-					gaining += 1
-		var b := UiKit.button("%s · %d of %d can come · %d improve" % [Game.time_text(minute), coming, preview.size(), gaining], _show_preview.bind(book, minute))
+			if p["free"] and not p["changes"].is_empty():
+				gaining += 1
+		var b := UiKit.button("%s · %d can come" % [Game.time_text(minute), gaining], _show_preview.bind(book, minute))
 		content.add_child(b)
 
 
@@ -190,7 +191,7 @@ func _show_preview(book: Dictionary, minute: float) -> void:
 		if not p["free"]:
 			col.add_child(UiKit.label("Busy at this time", 20, UiKit.BAD))
 		elif p["changes"].is_empty():
-			col.add_child(UiKit.label("Coming, but has already studied this book", 20, UiKit.QUIET))
+			col.add_child(UiKit.label("Already read this book, so won't take part", 20, UiKit.QUIET))
 		else:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 24)

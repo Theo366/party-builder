@@ -9,7 +9,7 @@
     "minute": 0
   },
   "start_money": 100,
-  "player_fee": 30,
+  "player_fee": 50,
   "player_speed": 210,
   "bike_speed_multiplier": 3,
   "talk_distance": 70,
