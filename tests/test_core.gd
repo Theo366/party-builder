@@ -98,8 +98,8 @@ func _initialize() -> void:
 	var imp: float = Game.answer_impact()
 	Game.learn_skill(sk)
 	check(absf(Game.answer_impact() - imp * 1.03) < 0.01 or Game.answer_impact() >= float(Data.config["conversation"]["max_impact"]), "Sharper arguments adds 3%% impact (%.2f -> %.2f)" % [imp, Game.answer_impact()])
-	check(Game.skill_cost(Data.skill_tree_by_id["agitator_7"])["money"] > 0, "far skills cost money")
-	check(Game.skill_cost(Data.skill_tree_by_id["agitator_7"])["points"] == 3, "keystones cost 3 points")
+	check(Game.skill_cost(Data.skill_tree_by_id["agitator_l4"])["money"] > 0, "far skills cost money")
+	check(Game.skill_cost(Data.skill_tree_by_id["agitator_l4"])["points"] == 3, "keystones cost 3 points")
 	var money: float = Game.money
 	Game.advance_minutes(31 * 1440)
 	check(Game.money >= money + 5 + r["fee"], "monthly fees collected: £%d" % (Game.money - money))

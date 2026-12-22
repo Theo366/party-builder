@@ -150,6 +150,16 @@
   }
  },
  {
+  "id": "straight_talker",
+  "name": "Straight talker",
+  "kind": "draft",
+  "rarity": "common",
+  "description": "Unlocks Quick ask: skip the questions and roll for a yes straight away.",
+  "effects": {
+   "unlock_quick_ask": 1
+  }
+ },
+ {
   "id": "agitprop",
   "name": "Agitprop",
   "kind": "draft",

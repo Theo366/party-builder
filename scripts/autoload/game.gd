@@ -30,7 +30,8 @@ var counters: Dictionary = {}         # reading_groups, posters_put
 var goals_done: Array = []
 var pending_perk_choices: int = 0
 var player_district: String = ""      # district the player is standing in, kept up to date by the map
-var sleeping: bool = false            # true while the night fast-forwards
+var sleeping: bool = false
+var walking_home: bool = false        # set by the map while you head home for the night            # true while the night fast-forwards
 
 var _pause_requests: int = 0
 var _last_month_index: int = 0
@@ -375,6 +376,13 @@ func read_book(book: Dictionary) -> void:
 
 func reading_speed() -> float:
 	return effect_product("reading_speed") * pct("reading_pct")
+
+
+func buttons_locked() -> bool:
+	## From 21:50, on the way home and overnight, menus stay closed.
+	var h := hour_of_day()
+	var night: Dictionary = Data.config["night"]
+	return sleeping or walking_home or h >= float(night["go_home_hour"]) - 10.0 / 60.0 or h < float(night["wake_hour"])
 
 
 func is_reading_night(minute: float) -> bool:
@@ -739,9 +747,45 @@ func design_quality(designer: Dictionary) -> float:
 	return clampf(q, 1.0, 5.0)
 
 
+func relevance(made_day: int) -> float:
+	## Posters lose relevance as they age, so fresh designs matter.
+	var cfg := poster_cfg()
+	return clampf(1.0 - float(cfg.get("relevance_loss_per_day", 0.0)) * (day_number() - made_day), float(cfg.get("min_relevance", 1.0)), 1.0)
+
+
+func effective_quality(design: Dictionary) -> float:
+	return float(design["quality"]) * relevance(int(design.get("day", day_number())))
+
+
+func poster_power(p: Dictionary) -> float:
+	return float(p["quality"]) * relevance(int(p.get("made", p.get("day", day_number()))))
+
+
+func current_design(topic_id: String) -> Dictionary:
+	for d in designs:
+		if d["topic"] == topic_id and d.get("current", true):
+			return d
+	return {}
+
+
+func current_designs() -> Array:
+	var out := []
+	for d in designs:
+		if d.get("current", true):
+			out.append(d)
+	return out
+
+
 func design_poster(designer: Dictionary, topic_id: String) -> Dictionary:
-	var design := {"topic": topic_id, "quality": design_quality(designer), "designer": designer["name"], "stock": 0}
+	## One design per topic: a new design replaces the old one. Posters already
+	## printed from the old design stay in stock until they're used.
+	var design := {"topic": topic_id, "quality": design_quality(designer), "designer": designer["name"], "stock": 0,
+		"day": day_number(), "current": true}
+	var old := current_design(topic_id)
+	if not old.is_empty():
+		old["current"] = false
 	designs.append(design)
+	_tidy_designs()
 	_add_task_xp(designer["id"], "poster_design")
 	advance_minutes(float(poster_cfg()["design_hours"]) * 60.0)
 	save_game()
@@ -763,6 +807,16 @@ func can_print(count: int) -> String:
 	if posters_in_stock() + count > storage_capacity():
 		return "Not enough storage"
 	return ""
+
+
+func _tidy_designs() -> void:
+	var kept := []
+	for d in designs:
+		if d.get("current", true) or int(d["stock"]) > 0:
+			kept.append(d)
+	designs = kept
+	# Freshest, best posters go up first.
+	designs.sort_custom(func(a, b): return effective_quality(a) > effective_quality(b))
 
 
 func print_posters(design: Dictionary, count: int) -> void:
@@ -837,7 +891,7 @@ func place_one_poster(district: Dictionary, pick_point: Callable) -> bool:
 			design["stock"] = int(design["stock"]) - 1
 			var at: Vector2 = pick_point.call(district)
 			posters_up.append({"x": at.x, "y": at.y, "topic": design["topic"], "quality": design["quality"],
-				"day": day_number(), "district": district.get("id", "")})
+				"made": int(design.get("day", day_number())), "day": day_number(), "district": district.get("id", "")})
 			counters["posters_put"] = int(counters.get("posters_put", 0)) + 1
 			posters_changed.emit()
 			return true
@@ -852,6 +906,7 @@ func go_postering(districts: Array, pick_point: Callable) -> Dictionary:
 	var base_chance := float(cfg["police_chance_night"] if is_night() else cfg["police_chance_day"])
 	var police_chance := police_chance_now(base_chance)
 	var split := poster_split(districts.size())
+	_tidy_designs()
 	var queue := []
 	for i in districts.size():
 		for k in split[i]:
@@ -862,7 +917,7 @@ func go_postering(districts: Array, pick_point: Callable) -> Dictionary:
 			var district: Dictionary = queue[placed]
 			var at: Vector2 = pick_point.call(district)
 			posters_up.append({"x": at.x, "y": at.y,
-				"topic": design["topic"], "quality": design["quality"],
+				"topic": design["topic"], "quality": design["quality"], "made": int(design.get("day", day_number())),
 				"day": day_number(), "district": district.get("id", "")})
 			placed += 1
 	for m in crew():
@@ -905,7 +960,7 @@ func _posters_overnight(day: int) -> void:
 			if r["district"] != p["district"] or is_member(r["id"]):
 				continue
 			var mult := float(cfg["topic_match_multiplier"] if p["topic"] in r["topics"] else cfg["off_topic_multiplier"])
-			boosts[r["id"]] = float(boosts.get(r["id"], 0.0)) + float(cfg["interest_per_poster"]) * pct("poster_interest_pct") * float(p["quality"]) * mult * float(d.get("traffic", 0.5))
+			boosts[r["id"]] = float(boosts.get(r["id"], 0.0)) + float(cfg["interest_per_poster"]) * pct("poster_interest_pct") * poster_power(p) * mult * float(d.get("traffic", 0.5))
 	var max_interest := float(Data.config["conversation"]["max_interest"])
 	for id in boosts:
 		var st: Dictionary = resident_state[id]
@@ -1153,6 +1208,9 @@ func load_game() -> bool:
 	control_mode = parsed.get("control_mode", "tap")
 	speed_index = int(parsed.get("speed_index", 0))
 	designs = parsed.get("designs", [])
+	for d in designs:
+		if not d.has("day"):
+			d["day"] = day_number()
 	posters_up = parsed.get("posters_up", [])
 	scheduled_groups = parsed.get("scheduled_groups", [])
 	assignments = parsed.get("assignments", {})

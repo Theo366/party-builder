@@ -53,7 +53,7 @@ func _ready() -> void:
 	var poster_rng := RandomNumberGenerator.new()
 	poster_rng.randomize()
 	Growth.pick_poster_point = func(d: Dictionary) -> Vector2:
-		return city.walk.random_street_point(Rect2(d["rect"][0], d["rect"][1], d["rect"][2], d["rect"][3]).grow(-30), poster_rng) + Vector2(poster_rng.randf_range(-14, 14), poster_rng.randf_range(-14, 14))
+		return city.walk.street_point_in(d, poster_rng) + Vector2(poster_rng.randf_range(-14, 14), poster_rng.randf_range(-14, 14))
 	hud.report_shown.connect(_support_pops)
 
 	if not Game.has_started:
@@ -72,9 +72,12 @@ func _process(_delta: float) -> void:
 	var is_night := h >= float(night["go_home_hour"]) or h < float(night["wake_hour"])
 	if is_night and not Game.sleeping and not player.auto_pilot:
 		hud.show_notice("It's late. You head home for the night.")
+		Game.walking_home = true
+		hud.close_menus()
 		player.go_home(city.player_home_door())
 	elif not is_night and Game.sleeping:
 		Game.sleeping = false
+		Game.walking_home = false
 		player.visible = true
 		player.position = city.walk.nearest_walkable(city.player_home_door() + Vector2(0, 20))
 		hud.show_notice("Good morning. " + Game.clock_text())
@@ -82,6 +85,7 @@ func _process(_delta: float) -> void:
 
 
 func _on_arrived_home() -> void:
+	Game.walking_home = false
 	player.visible = false
 	Game.sleeping = true
 	hud.show_notice("Home. The night passes quickly...")
@@ -90,7 +94,7 @@ func _on_arrived_home() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	if hud.any_panel_open() or Game.sleeping or player.auto_pilot:
+	if hud.any_panel_open() or Game.sleeping or player.auto_pilot or Game.buttons_locked():
 		return
 	var point := get_global_mouse_position()
 	if hud.area_bar.is_open():
@@ -253,7 +257,7 @@ func _on_area_confirmed(districts: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var pick := func(d: Dictionary) -> Vector2:
-		return city.walk.random_street_point(Rect2(d["rect"][0], d["rect"][1], d["rect"][2], d["rect"][3]).grow(-30), rng)
+		return city.walk.street_point_in(d, rng)
 	var report: Dictionary = Game.go_postering(districts, pick)
 	var names: Array = []
 	for d in districts:
@@ -278,6 +282,7 @@ func _on_perk_chosen(perk_id: String) -> void:
 
 
 func _place_player_at_start() -> void:
+	Game.walking_home = false
 	player.position = city.walk.nearest_walkable(city.player_home_door() + Vector2(0, 20))
 	player.visible = true
 	player.auto_pilot = false

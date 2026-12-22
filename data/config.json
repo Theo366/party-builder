@@ -23,7 +23,9 @@
     "max_impact": 50,
     "bad_answer_multiplier": 1.8,
     "min_interest": 5,
-    "max_interest": 95
+    "max_interest": 95,
+    "quick_ask_answer_quality": 0.75,
+    "_quick_ask_about": "Quick ask plays the conversation for you as if every answer were this good (1 = perfect), then asks."
   },
   "autosave_every_game_hours": 1,
   "debug_speeds": [
@@ -57,7 +59,10 @@
     "topic_match_multiplier": 2.0,
     "off_topic_multiplier": 0.5,
     "max_daily_boost": 6,
-    "_fine_about": "Councils can give a fixed penalty of up to \u00a3150 for fly-posting."
+    "_fine_about": "Councils can give a fixed penalty of up to \u00a3150 for fly-posting.",
+    "relevance_loss_per_day": 0.05,
+    "min_relevance": 0.4,
+    "_relevance_about": "Designs (and the posters printed from them) lose this share of their quality each day since they were designed, down to min_relevance."
   },
   "refusal": {
     "_about": "Chance a resident won't stop to talk: base minus per_charisma times your charisma, kept between min and max.",

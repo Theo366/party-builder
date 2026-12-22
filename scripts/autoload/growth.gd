@@ -184,7 +184,7 @@ func _daily_support() -> void:
 	var c := cfg("support")
 	var posters := {}
 	for p in Game.posters_up:
-		posters[p["district"]] = float(posters.get(p["district"], 0.0)) + float(p["quality"])
+		posters[p["district"]] = float(posters.get(p["district"], 0.0)) + Game.poster_power(p)
 	for id in support.keys():
 		var gain := float(posters.get(id, 0.0)) * float(c["per_poster"]) + _members_in(id) * float(c["per_member_living_there"])
 		add_support(id, gain)
@@ -395,11 +395,15 @@ func spawn_contact(district_id: String, layer: String = "", extra_interest: floa
 
 func _home_in(d: Dictionary, layer: String) -> String:
 	var area := Rect2(d["rect"][0], d["rect"][1], d["rect"][2], d["rect"][3])
+	var poly := PackedVector2Array()
+	for q in d.get("polygon", []):
+		poly.append(Vector2(q[0], q[1]))
 	var colleges := []
 	var housing := []
 	for lm in Data.city_map.get("landmarks", []):
 		var r := Rect2(lm["rect"][0], lm["rect"][1], lm["rect"][2], lm["rect"][3])
-		if not area.has_point(r.get_center()):
+		var inside := Geometry2D.is_point_in_polygon(r.get_center(), poly) if poly.size() >= 3 else area.has_point(r.get_center())
+		if not inside:
 			continue
 		if lm.get("kind", "building") == "housing":
 			housing.append(lm)
@@ -502,7 +506,7 @@ func _campaign_day() -> void:
 	var amount := _members_in(campaign["district"]) * float(c["pressure_per_member_living_there"])
 	for p in Game.posters_up:
 		if p["district"] == campaign["district"]:
-			amount += float(p["quality"]) * float(c["pressure_per_poster_on_topic"] if p["topic"] == data["topic"] else c["pressure_per_poster_off_topic"])
+			amount += Game.poster_power(p) * float(c["pressure_per_poster_on_topic"] if p["topic"] == data["topic"] else c["pressure_per_poster_off_topic"])
 	add_pressure(amount)
 	if campaign.is_empty():
 		return

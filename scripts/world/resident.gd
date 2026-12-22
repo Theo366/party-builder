@@ -28,6 +28,7 @@ func setup(resident_data: Dictionary, home_district: Dictionary, city_map: Node2
 	district = home_district
 	city = city_map
 	_rng.seed = hash(data["id"])
+	add_to_group("residents")
 	label_text = data["name"].split(" ")[0]
 	body_colour = Color(Data.layers.get(data["layer"], {}).get("colour", "#cccccc"))
 	home_door = city.home_door_of(data)
@@ -40,7 +41,7 @@ func setup(resident_data: Dictionary, home_district: Dictionary, city_map: Node2
 	if _is_bedtime() or _rng.randf() < 0.4:
 		_enter(home_door, Game.game_minutes + _rng.randf_range(0.0, 120.0))
 	else:
-		position = city.walk.random_street_point(_area(), _rng)
+		position = city.walk.street_point_in(district, _rng)
 		_linger()
 	refresh()
 
@@ -104,9 +105,28 @@ func _walk_to(point: Vector2, goal: Goal) -> void:
 	state = State.WALKING
 
 
+func _spread(delta: float) -> void:
+	## People keep a little distance instead of standing on top of each other.
+	var push := Vector2.ZERO
+	for other in get_tree().get_nodes_in_group("residents"):
+		if other == self or other.state == State.INSIDE:
+			continue
+		var away: Vector2 = position - other.position
+		var d := away.length()
+		if d < 30.0:
+			push += (away / maxf(d, 0.1) if d > 0.1 else Vector2.from_angle(_rng.randf() * TAU)) * (30.0 - d)
+	if push == Vector2.ZERO:
+		return
+	var step := push.limit_length(40.0) * delta * 3.0
+	if city.walk.is_walkable(position + step, 6.0):
+		position += step
+
+
 func _process(delta: float) -> void:
 	if frozen or Game.is_clock_paused():
 		return
+	if state != State.INSIDE:
+		_spread(delta)
 	var bedtime := _is_bedtime()
 	var jumped := Game.game_minutes - _last_minutes > 120.0
 	_last_minutes = Game.game_minutes
@@ -130,7 +150,7 @@ func _process(delta: float) -> void:
 				if _rng.randf() < float(_cfg()["visit_building_chance"]) and not doors.is_empty():
 					_walk_to(doors[_rng.randi() % doors.size()], Goal.ENTER)
 				else:
-					_walk_to(city.walk.random_street_point(_area(), _rng), Goal.LINGER)
+					_walk_to(city.walk.street_point_in(district, _rng), Goal.LINGER)
 		State.WALKING:
 			if bedtime and _goal != Goal.HOME:
 				_walk_to(home_door, Goal.HOME)

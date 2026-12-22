@@ -46,6 +46,24 @@ func _show_intro() -> void:
 		else ("Might be persuaded." if interest < 50.0 else "Seems open to the idea.")
 	content.add_child(UiKit.label(hint, 24, UiKit.QUIET))
 	content.add_child(UiKit.button("Start talking", _start_conversation))
+	if Game.has_unlock("quick_ask"):
+		content.add_child(UiKit.button("Quick ask: skip the questions", _quick_ask))
+
+
+func _quick_ask() -> void:
+	## Plays the questions automatically with good (not perfect) answers, then asks.
+	var id: String = resident.data["id"]
+	Game.mark_talked(id)
+	Growth.on_conversation(id)
+	var before := interest
+	var quality := float(Data.config["conversation"].get("quick_ask_answer_quality", 0.75))
+	for q in Game.pick_questions(resident.data):
+		interest = Game.interest_after_answer(interest, quality)
+	Game.set_interest(id, interest)
+	_header()
+	content.add_child(UiKit.label("You keep it short and make your case.", 24, UiKit.QUIET))
+	content.add_child(UiKit.label("Interest %d%% → %d%%" % [roundi(before), roundi(interest)], 26, UiKit.GOOD))
+	content.add_child(UiKit.button("Ask them to join (%d%% chance)" % roundi(Game.join_chance(interest)), _ask_to_join))
 
 
 func _start_conversation() -> void:

@@ -280,10 +280,12 @@ func _design(designer: Dictionary, topic_id: String) -> void:
 func _choose_print() -> void:
 	set_title("Print posters")
 	UiKit.clear(content)
-	for d in Game.designs:
+	content.add_child(UiKit.label("Designs lose relevance as they age (-%d%% a day). Design a fresh one on a topic to replace the old one." % roundi(float(Game.poster_cfg()["relevance_loss_per_day"]) * 100.0), 20, UiKit.QUIET))
+	for d in Game.current_designs():
 		var design: Dictionary = d
 		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label("%s · quality %.1f · %d in stock" % [Data.name_of(Data.topics, design["topic"]), design["quality"], design["stock"]], 22))
+		var rel := Game.relevance(int(design.get("day", Game.day_number())))
+		col.add_child(UiKit.label("%s · quality %.1f (%d%% relevant) · %d in stock" % [Data.name_of(Data.topics, design["topic"]), Game.effective_quality(design), roundi(rel * 100.0), design["stock"]], 22, UiKit.INK if rel > 0.7 else UiKit.BAD))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		for n in Game.poster_cfg()["print_batches"]:
@@ -295,6 +297,12 @@ func _choose_print() -> void:
 			b.disabled = Game.can_print(count) != ""
 			row.add_child(b)
 		col.add_child(row)
+	var old := 0
+	for d in Game.designs:
+		if not d.get("current", true):
+			old += int(d["stock"])
+	if old > 0:
+		content.add_child(UiKit.label("%d posters from older designs are still in stock; they go up after the fresh ones." % old, 20, UiKit.QUIET))
 	content.add_child(UiKit.button("Back", open_list))
 
 

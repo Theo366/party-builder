@@ -13,15 +13,15 @@ Click on the map to walk. Click a person to walk up and talk to them. The menu b
 
 ## What works so far
 
-- Simplified central Cambridge: districts, wide roads, the river with bridges, buildings with doors, your flat (red door). The edge of the city fades into fog.
+- Simplified central Cambridge: 13 districts that cover the whole map, a connected road network with paved edges, three wide plank bridges, named buildings with doors, ordinary houses and shops you walk around, trees, and lawns on the Backs. Your flat has a red door. The edge of the city fades into fog.
 - You can't walk through buildings or water. Tapping finds a path around them; the joystick (Settings) steers directly. You move at full speed straight away (set `ramping` in `config.json` to bring back bike-like speeding up).
 - 30 residents with homes and daily routines: they leave home in the morning, stand outside, walk the streets, visit buildings, and head home between 18:00 and 22:30.
-- At 22:00 you walk home and the night fast-forwards to 07:00.
-- Conversations: see someone's interest first, then talk (red X to stop). Some people refuse to talk, less often with more charisma. Someone who turns you down won't be asked again for a day.
+- At 22:00 you walk home and the night fast-forwards to 07:00. From 21:50, and while you walk home, the menu buttons are locked.
+- Conversations: see someone's interest first, then talk (red X to stop). Quick ask (from the "Straight to the point" skill or the Straight talker perk) skips the questions and rolls with average answers. Some people refuse to talk, less often with more charisma. Someone who turns you down won't be asked again for a day.
 - Books: one at a time, with a progress bar, then a rest before the next.
 - Party: comrades with stat icons; Tasks tab to pick favourites (poster designer, postering crew). Practice makes comrades better at a task.
 - Reading groups are booked for a time slot. Comrades only come when free (students lunch and evenings, workers evenings); the preview shows who gains what.
-- Postering: design, print, then tap districts on the map to mark them (each shows foot traffic, far-right vote, tear-down chance, posters up and support). Posters are shared out evenly. Daytime risks a £150 fine.
+- Postering: design, print, then tick districts in a table (each row shows foot traffic, far-right vote, tear-down chance, posters up and support), or tap them on the map. Each extra district adds half an hour. Posters are shared out evenly. Daytime risks a £150 fine. A new design replaces the old one on that topic, and posters lose quality as they get older.
 - Money: students pay £30-40 a month, workers £50 or more. Supporters donate each month by district support. New recruits pay their first month up front.
 - You page: stats, skills and perks.
 - Skill tree: 61 nodes in four branches (Agitator, Propagandist, Organiser, Strategist). You learn nodes next to ones you have. Each recruit gives 1 point; small nodes cost 1, notables 2, keystones 3, and nodes further out also cost money. Keystones and some perks unlock actions: street speeches, flyering, door knocking, fundraisers, calling in allies, social media and the night crew.
@@ -48,7 +48,7 @@ Everything lives in `data/`, as plain text JSON files. Open them in any text edi
 | `books.json` | Books: title, author, reading time, stat gains, plain-language summary |
 | `questions.json` | Conversation questions and answers. `quality` runs from -1 (bad) to 1 (perfect); `requires_book` hides an answer until that book is read |
 | `residents.json` | Every resident: name, layer, job, home, storage, topics, starting interest, skill, fee, stats |
-| `map_cambridge.json` | The map: districts, river, roads, landmarks, where you start |
+| `map_cambridge.json` | The map: districts, river, roads, landmarks, trees, where you start. Rebuild the layout with `python3 tools/make_map.py` (edit the roads and building spots at the top of that file) |
 | `layers.json` | Layers, including when each is free for reading groups |
 | `perks.json` | Perks: rarity, description and effects |
 | `skill_tree.json` | The skill tree. Easiest to change by editing `tools/make_skill_tree.py` and running `python3 tools/make_skill_tree.py` |

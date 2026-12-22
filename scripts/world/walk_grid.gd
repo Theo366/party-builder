@@ -13,6 +13,9 @@ var _roads: Array = []
 var _river := PackedVector2Array()
 var _river_half := 23.0
 var _road_half := 16.0
+var _bridge_half := 42.0 # roads are wider where they cross the river
+var _street_cache := {}   # district id -> its street cells
+var _building_cells := {} # cell -> buildings touching it, so checks only look nearby
 var _size := Vector2.ZERO
 var boundary := PackedVector2Array()        # edge of the playable area
 var _boundary_inner := PackedVector2Array() # a little inside it, for the body and the grid
@@ -35,6 +38,7 @@ func build(data: Dictionary) -> void:
 	var river: Dictionary = data["river"]
 	var river_pts := _points(river["points"])
 	_road_half = road_half
+	_bridge_half = road_half + float(walk.get("bridge_extra_half_width", 16))
 	_river = river_pts
 	_river_half = float(river["width"]) / 2.0
 	# The grid is a little more cautious than the exact shapes, so paths stay clear.
@@ -42,8 +46,18 @@ func build(data: Dictionary) -> void:
 	var buildings: Array[Rect2] = []
 	for lm in data["landmarks"]:
 		var a: Array = lm["rect"]
-		_buildings.append(Rect2(a[0], a[1], a[2], a[3]))
-		buildings.append(Rect2(a[0], a[1], a[2], a[3]).grow(6))
+		var rect := Rect2(a[0], a[1], a[2], a[3])
+		_buildings.append(rect)
+		buildings.append(rect.grow(6))
+		# Bucket each building into the cells it (plus a margin) touches.
+		var lo := Vector2i(int(rect.position.x - 40) / cell, int(rect.position.y - 40) / cell)
+		var hi := Vector2i(int(rect.end.x + 40) / cell, int(rect.end.y + 40) / cell)
+		for cx in range(lo.x, hi.x + 1):
+			for cy in range(lo.y, hi.y + 1):
+				var key := Vector2i(cx, cy)
+				if not _building_cells.has(key):
+					_building_cells[key] = []
+				_building_cells[key].append(rect)
 	var roads: Array = []
 	for road in data["roads"]:
 		roads.append(_points(road["points"]))
@@ -57,17 +71,22 @@ func build(data: Dictionary) -> void:
 			var id := Vector2i(x, y)
 			var p := Vector2(x * cell + cell / 2.0, y * cell + cell / 2.0)
 			var on_road := false
+			var on_bridge := false
+			var road_d := INF
 			for pts in roads:
-				if _distance_to_polyline(p, pts) <= road_half:
-					on_road = true
-					break
+				road_d = minf(road_d, _distance_to_polyline(p, pts))
+			on_road = road_d <= road_half
 			var blocked := false
-			for b in buildings:
-				if b.has_point(p):
+			for b in _building_cells.get(id, []):
+				if b.grow(6).has_point(p):
 					blocked = true
 					break
-			if not blocked and not on_road and _distance_to_polyline(p, river_pts) <= river_half:
-				blocked = true
+			if not blocked and _distance_to_polyline(p, river_pts) <= river_half:
+				# Over water only the bridge deck is open; it is wider than the road.
+				on_bridge = road_d <= _bridge_half - 8.0
+				if not on_bridge:
+					blocked = true
+				on_road = on_road or on_bridge
 			if not blocked and not inside_boundary(p):
 				blocked = true
 			if blocked:
@@ -99,12 +118,12 @@ func is_walkable(p: Vector2, radius: float = 0.0) -> bool:
 		return false
 	if not inside_boundary(p):
 		return false
-	for b in _buildings:
+	for b in _building_cells.get(Vector2i(int(p.x) / cell, int(p.y) / cell), []):
 		if b.grow(radius).has_point(p):
 			return false
 	if _distance_to_polyline(p, _river) <= _river_half + radius:
 		for pts in _roads:
-			if _distance_to_polyline(p, pts) <= _road_half:
+			if _distance_to_polyline(p, pts) <= _bridge_half - radius:
 				return true
 		return false
 	return true
@@ -165,6 +184,27 @@ func clear_line(a: Vector2, b: Vector2, radius: float = 10.0) -> bool:
 		if not is_walkable(a.lerp(b, float(k) / steps), radius):
 			return false
 	return true
+
+
+func street_point_in(district: Dictionary, rng: RandomNumberGenerator) -> Vector2:
+	## A random spot on a street inside a district's shape.
+	var poly := _points(district.get("polygon", []))
+	if poly.size() < 3:
+		var a: Array = district["rect"]
+		return random_street_point(Rect2(a[0], a[1], a[2], a[3]).grow(-30), rng)
+	var key: String = district.get("id", "")
+	if not _street_cache.has(key):
+		var cells: Array[Vector2i] = []
+		for c in _road_cells:
+			var w := to_world(c)
+			if Geometry2D.is_point_in_polygon(w, poly) and inside_boundary(w):
+				cells.append(c)
+		_street_cache[key] = cells
+	var inside: Array = _street_cache[key]
+	if not inside.is_empty():
+		return to_world(inside[rng.randi() % inside.size()])
+	var a: Array = district["rect"]
+	return random_street_point(Rect2(a[0], a[1], a[2], a[3]), rng)
 
 
 func random_street_point(area: Rect2, rng: RandomNumberGenerator) -> Vector2:

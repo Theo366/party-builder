@@ -30,6 +30,7 @@ TEXT = {
     "walk_pct": "Walk {v}% faster",
 }
 UNLOCK_TEXT = {
+    "quick_ask": "Unlocks Quick ask: skip the questions and roll for a yes straight away",
     "speech": "Unlocks street speeches (Organise)",
     "flyering": "Unlocks flyering (Organise)",
     "canvass": "Unlocks door knocking (Organise)",
@@ -56,42 +57,6 @@ def describe(effects):
     return ". ".join(out) + "."
 
 
-# name, angle (degrees, 0 = right, 90 = down), colour, small-node cycle,
-# spine notables (at steps 3 and 5), spine keystone (step 7),
-# side A (from step 2, ends in a notable), side B (from step 4, ends in a keystone)
-BRANCHES = [
-    ("Agitator", -90, "#e0574c",
-     [{"impact_pct": 3}, {"refusal_bonus": -0.02}, {"ask_bonus": 2}, {"bad_answer_pct": -4}],
-     [("Active listening", {"extra_questions": 1}), ("Common ground", {"impact_pct": 10, "ask_bonus": 3})],
-     ("Street speeches", {"unlock_speech": 1, "support_pct": 5}),
-     ("Thick skin", {"bad_answer_pct": -20, "refusal_bonus": -0.05}),
-     ("Firebrand", {"impact_pct": 25, "refusal_bonus": 0.08})),
-    ("Propagandist", 0, "#e0b84c",
-     [{"poster_interest_pct": 4}, {"tear_pct": -3}, {"print_pct": -3}, {"poster_quality": 0.1}],
-     [("Bold design", {"poster_quality": 0.5}), ("Wheatpaste recipe", {"tear_pct": -15})],
-     ("Flyering", {"unlock_flyering": 1, "poster_interest_pct": 5}),
-     ("Bulk printing", {"print_pct": -15, "posters_per_person_bonus": 3}),
-     ("Social media", {"unlock_social_media": 1})),
-    ("Organiser", 90, "#7ac46a",
-     [{"job_pct": 3}, {"drift_pct": -4}, {"fee_pct": 2}, {"reading_pct": 4}],
-     [("Rota", {"job_pct": 12}), ("Study circles", {"reading_commitment_bonus": 3, "reading_pct": 15})],
-     ("Night crew", {"unlock_night_crew": 1, "police_pct": -20}),
-     ("Dues collector", {"fee_pct": 10}),
-     ("Fundraisers", {"unlock_fundraiser": 1})),
-    ("Strategist", 180, "#6a9be0",
-     [{"pressure_pct": 3}, {"decay_pct": -4}, {"donation_pct": 4}, {"support_pct": 2}],
-     [("Coalition building", {"rival_pct": -10}), ("Local press", {"support_pct": 10})],
-     ("Door knocking", {"unlock_canvass": 1, "contact_pct": 10}),
-     ("Grassroots donors", {"donation_pct": 20}),
-     ("Old allies", {"unlock_allies": 1, "pressure_pct": 5})),
-]
-BRIDGES = [  # between branch i and i+1, two nodes each
-    [{"impact_pct": 2, "poster_interest_pct": 2}, {"ask_bonus": 1, "print_pct": -2}],
-    [{"poster_quality": 0.1, "job_pct": 2}, {"tear_pct": -2, "drift_pct": -2}],
-    [{"job_pct": 2, "pressure_pct": 2}, {"fee_pct": 2, "donation_pct": 2}],
-    [{"support_pct": 2, "impact_pct": 2}, {"decay_pct": -2, "refusal_bonus": -0.01}],
-]
-
 SMALL_NAMES = {
     "impact_pct": "Sharper arguments", "refusal_bonus": "Warm smile", "ask_bonus": "Good timing",
     "bad_answer_pct": "Composure", "poster_interest_pct": "Catchy slogans", "tear_pct": "Good spots",
@@ -101,59 +66,85 @@ SMALL_NAMES = {
     "support_pct": "Visibility",
 }
 
+# Each branch is mirror-symmetric around its own direction: a short stem, then a
+# left arm, a right arm and a middle path. Small nodes are given as effect dicts,
+# named nodes as (name, effects).
+BRANCHES = [
+    {"name": "Agitator", "angle": -90, "colour": "#e0574c",
+     "s1": {"impact_pct": 3},
+     "s2": ("Straight to the point", {"unlock_quick_ask": 1}),
+     "left": [{"refusal_bonus": -0.02}, ("Active listening", {"extra_questions": 1}), {"ask_bonus": 2}, ("Street speeches", {"unlock_speech": 1, "support_pct": 5})],
+     "right": [{"bad_answer_pct": -4}, ("Thick skin", {"bad_answer_pct": -20, "refusal_bonus": -0.05}), {"impact_pct": 3}, ("Firebrand", {"impact_pct": 25, "refusal_bonus": 0.08})],
+     "middle": [{"ask_bonus": 2}, {"impact_pct": 3}, ("Common ground", {"impact_pct": 10, "ask_bonus": 3})]},
+    {"name": "Propagandist", "angle": 0, "colour": "#e0b84c",
+     "s1": {"poster_interest_pct": 4},
+     "s2": ("Bold design", {"poster_quality": 0.5}),
+     "left": [{"tear_pct": -3}, ("Wheatpaste recipe", {"tear_pct": -15}), {"print_pct": -3}, ("Flyering", {"unlock_flyering": 1, "poster_interest_pct": 5})],
+     "right": [{"print_pct": -3}, ("Bulk printing", {"print_pct": -15, "posters_per_person_bonus": 3}), {"poster_quality": 0.1}, ("Social media", {"unlock_social_media": 1})],
+     "middle": [{"poster_interest_pct": 4}, {"poster_quality": 0.1}, ("Poster campaigns", {"poster_interest_pct": 15})]},
+    {"name": "Organiser", "angle": 90, "colour": "#7ac46a",
+     "s1": {"job_pct": 3},
+     "s2": ("Rota", {"job_pct": 12}),
+     "left": [{"drift_pct": -4}, ("Study circles", {"reading_commitment_bonus": 3, "reading_pct": 15}), {"job_pct": 3}, ("Night crew", {"unlock_night_crew": 1, "police_pct": -20})],
+     "right": [{"fee_pct": 2}, ("Dues collector", {"fee_pct": 10}), {"reading_pct": 4}, ("Fundraisers", {"unlock_fundraiser": 1})],
+     "middle": [{"job_pct": 3}, {"drift_pct": -4}, ("Branch culture", {"drift_pct": -20, "reading_commitment_bonus": 2})]},
+    {"name": "Strategist", "angle": 180, "colour": "#6a9be0",
+     "s1": {"pressure_pct": 3},
+     "s2": ("Local press", {"support_pct": 10}),
+     "left": [{"pressure_pct": 3}, ("Coalition building", {"rival_pct": -10}), {"decay_pct": -4}, ("Door knocking", {"unlock_canvass": 1, "contact_pct": 10})],
+     "right": [{"donation_pct": 4}, ("Grassroots donors", {"donation_pct": 20}), {"support_pct": 2}, ("Old allies", {"unlock_allies": 1, "pressure_pct": 5})],
+     "middle": [{"pressure_pct": 3}, {"support_pct": 2}, ("Long game", {"decay_pct": -25})]},
+]
+BRIDGES = [  # between branch i and i+1 (clockwise): inner and outer link nodes
+    [{"impact_pct": 2, "poster_interest_pct": 2}, {"ask_bonus": 1, "print_pct": -2}],
+    [{"poster_quality": 0.1, "job_pct": 2}, {"tear_pct": -2, "drift_pct": -2}],
+    [{"job_pct": 2, "pressure_pct": 2}, {"fee_pct": 2, "donation_pct": 2}],
+    [{"support_pct": 2, "impact_pct": 2}, {"decay_pct": -2, "refusal_bonus": -0.01}],
+]
+
 nodes = {}
-def add(id, name, kind, branch, pos, effects, colour):
-    nodes[id] = {"id": id, "name": name, "kind": kind, "branch": branch, "x": round(pos[0]), "y": round(pos[1]),
+def add(id, item, kind, branch, r, deg, colour):
+    if isinstance(item, tuple):
+        name, effects = item
+    else:
+        effects = item
+        name = SMALL_NAMES[next(iter(effects))]
+    t = math.radians(deg)
+    nodes[id] = {"id": id, "name": name, "kind": kind, "branch": branch,
+                 "x": round(math.cos(t) * r * SPACING), "y": round(math.sin(t) * r * SPACING),
                  "colour": colour, "effects": effects, "description": describe(effects) if effects else "Where you start.", "links": []}
 def link(a, b):
     nodes[a]["links"].append(b)
 
-add("start", "Party founder", "start", "", (0, 0), {}, "#f2ead8")
-spines = []
-for bi, (bname, ang, col, smalls, notables, keystone, side_a, side_b) in enumerate(BRANCHES):
-    u = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
-    v = (-u[1], u[0])
-    key = bname.lower()
-    prev = "start"
-    si = 0
-    spine = []
-    for k in range(1, 8):
-        pos = (u[0] * SPACING * k, u[1] * SPACING * k)
-        id = "%s_%d" % (key, k)
-        if k in (3, 5):
-            n, e = notables[0 if k == 3 else 1]
-            add(id, n, "notable", bname, pos, e, col)
-        elif k == 7:
-            add(id, keystone[0], "keystone", bname, pos, keystone[1], col)
-        else:
-            e = smalls[si % len(smalls)]; si += 1
-            add(id, SMALL_NAMES[next(iter(e))], "small", bname, pos, e, col)
-        link(prev, id); prev = id; spine.append(id)
-    spines.append(spine)
-    for side, start_k, sign, end in (("a", 2, 1, side_a), ("b", 4, -1, side_b)):
-        base = (u[0] * SPACING * start_k, u[1] * SPACING * start_k)
-        prev = spine[start_k - 1]
-        for j in range(1, 4):
-            pos = (base[0] + sign * v[0] * SPACING * j, base[1] + sign * v[1] * SPACING * j)
-            id = "%s_%s%d" % (key, side, j)
-            if j == 3:
-                add(id, end[0], "notable" if side == "a" else "keystone", bname, pos, end[1], col)
-            else:
-                e = smalls[si % len(smalls)]; si += 1
-                add(id, SMALL_NAMES[next(iter(e))], "small", bname, pos, e, col)
+nodes["start"] = {"id": "start", "name": "Party founder", "kind": "start", "branch": "", "x": 0, "y": 0,
+                  "colour": "#f2ead8", "effects": {}, "description": "Where you start.", "links": []}
+ARM = [(3.0, 15), (4.0, 19), (5.0, 21), (6.0, 21)]
+MID = [3.3, 4.6, 5.9]
+for b in BRANCHES:
+    key = b["name"].lower(); a = b["angle"]; col = b["colour"]
+    add(key + "_1", b["s1"], "small", b["name"], 1.15, a, col); link("start", key + "_1")
+    add(key + "_2", b["s2"], "notable", b["name"], 2.1, a, col); link(key + "_1", key + "_2")
+    for side, sign in (("left", -1), ("right", 1)):
+        prev = key + "_2"
+        for j, item in enumerate(b[side]):
+            id = "%s_%s%d" % (key, side[0], j + 1)
+            kind = "small" if not isinstance(item, tuple) else ("keystone" if j == 3 else "notable")
+            add(id, item, kind, b["name"], ARM[j][0], a + sign * ARM[j][1], col)
             link(prev, id); prev = id
-
-R = SPACING * 6
-for bi in range(4):
-    a_ang = BRANCHES[bi][1]
-    b_ang = a_ang + 90
-    prev = spines[bi][5]
-    for j, e in enumerate(BRIDGES[bi]):
-        t = math.radians(a_ang + 30 * (j + 1))
-        id = "bridge_%d_%d" % (bi, j)
-        add(id, "Crossroads", "small", "Bridge", (math.cos(t) * R, math.sin(t) * R), e, "#b9b0a0")
+    prev = key + "_2"
+    for j, item in enumerate(b["middle"]):
+        id = "%s_m%d" % (key, j + 1)
+        add(id, item, "notable" if isinstance(item, tuple) else "small", b["name"], MID[j], a, col)
         link(prev, id); prev = id
-    link(prev, spines[(bi + 1) % 4][5])
+
+for i, b in enumerate(BRANCHES):
+    nxt = BRANCHES[(i + 1) % 4]
+    k1, k2 = b["name"].lower(), nxt["name"].lower()
+    mid = b["angle"] + 45
+    add("bridge_%d_in" % i, BRIDGES[i][0], "small", "Bridge", 4.15, mid, "#b9b0a0")
+    link(k1 + "_r2", "bridge_%d_in" % i); link("bridge_%d_in" % i, k2 + "_l2")
+    add("bridge_%d_out" % i, BRIDGES[i][1], "small", "Bridge", 5.7, mid, "#b9b0a0")
+    link(k1 + "_r3", "bridge_%d_out" % i); link("bridge_%d_out" % i, k2 + "_l3")
 
 out = {
     "_about": "The skill tree. Learn a node next to one you have. Points come from recruits (1 each). Nodes further from the start also cost money. Made by tools/make_skill_tree.py.",

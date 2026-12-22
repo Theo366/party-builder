@@ -36,6 +36,7 @@ var _banner_text: Label
 var _banner_tween: Tween
 var _last_money := 0.0
 var _banner_queue: Array = []
+var _menu_buttons: Array = []
 var goals: PanelContainer
 var skill_tree: PanelContainer
 var _perk_offer := false
@@ -99,6 +100,15 @@ func any_panel_open() -> bool:
 	return false
 
 
+func close_menus() -> void:
+	## Shuts optional menus (used when you head home for the night).
+	for p in [books, party, settings, organise, you, goals, skill_tree]:
+		if p.is_open():
+			p.close_panel()
+	if area_bar.is_open():
+		area_bar._on_close_pressed()
+
+
 func refresh_controls() -> void:
 	joystick.visible = Game.control_mode == "joystick"
 	joystick.position = Vector2(40, get_viewport().get_visible_rect().size.y - 300)
@@ -113,6 +123,9 @@ func show_notice(text: String) -> void:
 
 
 func _refresh() -> void:
+	var dim := 0.45 if Game.buttons_locked() else 1.0
+	for b in _menu_buttons:
+		b.modulate.a = dim
 	var speed := Game.current_speed()
 	clock_label.text = Game.clock_text() + ("" if speed == 1.0 else "  (%dx)" % roundi(speed))
 	money_label.text = "£%d" % roundi(Game.money)
@@ -134,8 +147,10 @@ func _process(_delta: float) -> void:
 		_perk_offer = false
 		perk_choice.open_choice()
 	elif not Game.sleeping and Growth.has_report():
+		# Support changes float over the map; the report only lists what happened.
 		var r := Growth.take_report()
-		report.open_report(r)
+		if not r["lines"].is_empty():
+			report.open_report(r)
 		report_shown.emit(r["support"])
 	elif not Game.sleeping and not Growth.story_queue.is_empty():
 		story.open_next()
@@ -326,6 +341,7 @@ func _build_menu_buttons() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2(190, 88)
 		column.add_child(b)
+		_menu_buttons.append(b)
 		if entry[0] == "Organise":
 			_add_badge(b, "organise")
 
@@ -333,6 +349,9 @@ func _build_menu_buttons() -> void:
 func _guarded(action: Callable) -> Callable:
 	## Menu buttons do nothing while a choice that must be made is on screen.
 	return func():
+		if Game.buttons_locked():
+			show_notice("It's late. Time to head home.")
+			return
 		if perk_choice.is_open() or start.is_open() or conversation.is_open() or story.is_open() or report.is_open() or area_bar.is_open():
 			return
 		action.call()
@@ -363,12 +382,14 @@ func _build_corner_buttons() -> void:
 	you_button.custom_minimum_size = Vector2(150, 80)
 	you_button.position = Vector2(16, 96)
 	root.add_child(you_button)
+	_menu_buttons.append(you_button)
 	_add_badge(you_button, "you")
 	var goals_button := UiKit.button("Goals", _guarded(func(): goals.open_chart()))
 	goals_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	goals_button.custom_minimum_size = Vector2(150, 80)
 	goals_button.position = Vector2(16, 188)
 	root.add_child(goals_button)
+	_menu_buttons.append(goals_button)
 	_add_badge(goals_button, "goals")
 	var party_button := UiKit.button("Party", _guarded(func(): party.open_list()))
 	party_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -379,6 +400,7 @@ func _build_corner_buttons() -> void:
 	party_button.offset_left = -166
 	party_button.offset_top = 96
 	root.add_child(party_button)
+	_menu_buttons.append(party_button)
 	_add_badge(party_button, "party")
 
 
