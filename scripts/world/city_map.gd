@@ -79,7 +79,7 @@ func home_door_of(resident: Dictionary) -> Vector2:
 	## A resident's home: their college if it is on the map, otherwise housing in their district.
 	var home: String = resident.get("home", "")
 	for lm in map_data.get("landmarks", []):
-		if home.begins_with(lm["name"]):
+		if lm["name"] != "" and home.begins_with(lm["name"]):
 			return door_of(lm)
 	var area_d := district_by_id(resident["district"])
 	var fallback := []

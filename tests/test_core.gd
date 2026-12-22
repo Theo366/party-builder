@@ -187,6 +187,17 @@ func _initialize() -> void:
 		if not grid.is_walkable(pt):
 			wet = true
 	check(not wet, "path never crosses blocked ground")
+	var city = load("res://scripts/world/city_map.gd").new()
+	city.map_data = Data.city_map
+	var homes := {}
+	for res in Data.residents:
+		var door: Vector2 = city.home_door_of(res)
+		homes[door] = int(homes.get(door, 0)) + 1
+	var crowd := 0
+	for k in homes:
+		crowd = maxi(crowd, homes[k])
+	check(crowd <= 8, "residents' homes are spread out (most at one door: %d)" % crowd)
+	city.free()
 
 	Game.delete_save()
 	print("%d failure(s)" % failures)
