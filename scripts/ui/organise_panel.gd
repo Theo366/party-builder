@@ -34,12 +34,13 @@ func open_list() -> void:
 	if Game.members().is_empty():
 		po.add_child(UiKit.label("You need a comrade to design posters.", 20, UiKit.QUIET))
 	else:
-		var fav := Game.assigned("poster_design")
-		if not fav.is_empty():
-			po.add_child(UiKit.button("Design with %s (favourite, %d hours)" % [fav[0]["name"].split(" ")[0], int(cfg["design_hours"])], _choose_topic.bind(fav[0])))
-			po.add_child(UiKit.button("Design with someone else", _choose_designer))
-		else:
-			po.add_child(UiKit.button("Design a poster (%d hours)" % int(cfg["design_hours"]), _choose_designer))
+		var ready := 0
+		for d in Game.designers():
+			if Game.is_ready(d["id"], "design"):
+				ready += 1
+		if ready == 0:
+			po.add_child(UiKit.label("All your designers are resting after their last design. More designers means fresher posters.", 20, UiKit.QUIET))
+		po.add_child(UiKit.button("Design a poster (%d hours, %d ready)" % [int(cfg["design_hours"]), ready], _choose_designer))
 	if not Game.designs.is_empty():
 		po.add_child(UiKit.button("Print posters (£%.2f each)" % (float(cfg["print_cost_each"]) * Game.effect_product("print_cost_multiplier")), _choose_print))
 	if Game.posters_in_stock() > 0:
@@ -48,7 +49,7 @@ func open_list() -> void:
 		var crew_names: Array = []
 		for m in Game.crew():
 			crew_names.append(m["name"].split(" ")[0])
-		po.add_child(UiKit.label("Crew: you" + (", " + ", ".join(crew_names) if not crew_names.is_empty() else "") + ". Change favourites in Party > Tasks.", 20, UiKit.QUIET))
+		po.add_child(UiKit.label("Crew: you" + (", " + ", ".join(crew_names) if not crew_names.is_empty() else "") + ". Change the crew in Party > Roles.", 20, UiKit.QUIET))
 		po.add_child(UiKit.button("Go postering: mark districts on the map", _pick_area))
 	_growth_cards()
 	open_panel()
@@ -251,10 +252,16 @@ func _book(book: Dictionary, minute: float) -> void:
 func _choose_designer() -> void:
 	set_title("Design a poster")
 	UiKit.clear(content)
-	content.add_child(UiKit.label("Who designs it? Quality comes from their stats, the poster design skill and practice.", 22, UiKit.QUIET))
+	content.add_child(UiKit.label("Who designs it? Quality comes from their stats, the poster design skill and practice. After a design they need 4-7 days before the next.", 22, UiKit.QUIET))
 	for d in Game.designers():
 		var designer: Dictionary = d
-		content.add_child(UiKit.button("%s · quality %.1f%s" % [designer["name"], Game.design_quality(designer), " · skilled" if designer["skill"] == "poster_design" else ""], _choose_topic.bind(designer)))
+		var ready := Game.is_ready(designer["id"], "design")
+		var text := "%s · quality %.1f%s" % [designer["name"], Game.design_quality(designer), " · skilled" if designer["skill"] == "poster_design" else ""]
+		if not ready:
+			text = "%s · %s" % [designer["name"], Game.rest_text(designer["id"], "design")]
+		var b := UiKit.button(text, _choose_topic.bind(designer))
+		b.disabled = not ready
+		content.add_child(b)
 	content.add_child(UiKit.button("Back", open_list))
 
 
@@ -271,6 +278,10 @@ func _choose_topic(designer: Dictionary) -> void:
 func _design(designer: Dictionary, topic_id: String) -> void:
 	var design: Dictionary = Game.design_poster(designer, topic_id)
 	UiKit.clear(content)
+	if design.is_empty():
+		content.add_child(UiKit.label("%s is %s." % [designer["name"], Game.rest_text(designer["id"], "design")], 26, UiKit.BAD))
+		content.add_child(UiKit.button("Back", open_list))
+		return
 	content.add_child(UiKit.label("%s designed a poster on %s." % [designer["name"], Data.name_of(Data.topics, topic_id)], 26))
 	content.add_child(UiKit.label("Quality %.1f out of 5" % design["quality"], 24, UiKit.GOOD))
 	content.add_child(UiKit.button("Print some", _choose_print))

@@ -57,16 +57,17 @@
   },
   {
    "id": "agitator_2",
-   "name": "Straight to the point",
+   "name": "Common ground",
    "kind": "notable",
    "branch": "Agitator",
    "x": 0,
    "y": -252,
    "colour": "#e0574c",
    "effects": {
-    "unlock_quick_ask": 1
+    "impact_pct": 8,
+    "ask_bonus": 2
    },
-   "description": "Unlocks Quick ask: skip the questions and roll for a yes straight away.",
+   "description": "+8% how far good answers move people. +2% chance when you ask someone to join.",
    "links": [
     "agitator_l1",
     "agitator_r1",
@@ -236,17 +237,17 @@
   },
   {
    "id": "agitator_m3",
-   "name": "Common ground",
+   "name": "Straight to the point",
    "kind": "notable",
    "branch": "Agitator",
    "x": 0,
    "y": -708,
    "colour": "#e0574c",
    "effects": {
-    "impact_pct": 10,
-    "ask_bonus": 3
+    "unlock_quick_ask": 1,
+    "impact_pct": 5
    },
-   "description": "+10% how far good answers move people. +3% chance when you ask someone to join.",
+   "description": "Unlocks Quick ask: skip the questions and roll for a yes straight away. +5% how far good answers move people.",
    "links": []
   },
   {
@@ -267,16 +268,16 @@
   },
   {
    "id": "propagandist_2",
-   "name": "Bold design",
+   "name": "Social media",
    "kind": "notable",
    "branch": "Propagandist",
    "x": 252,
    "y": 0,
    "colour": "#e0b84c",
    "effects": {
-    "poster_quality": 0.5
+    "unlock_social_media": 1
    },
-   "description": "+0.5 poster quality.",
+   "description": "Unlocks the party's social media (phone button, bottom left).",
    "links": [
     "propagandist_l1",
     "propagandist_r1",
@@ -399,16 +400,17 @@
   },
   {
    "id": "propagandist_r4",
-   "name": "Social media",
+   "name": "Content machine",
    "kind": "keystone",
    "branch": "Propagandist",
    "x": 672,
    "y": 258,
    "colour": "#e0b84c",
    "effects": {
-    "unlock_social_media": 1
+    "social_reach_pct": 30,
+    "social_cooldown_pct": -25
    },
-   "description": "Unlocks social media: support grows a little everywhere each day.",
+   "description": "Posts reach 30% more people. Comrades are ready to make posts and designs 25% sooner.",
    "links": []
   },
   {
@@ -445,16 +447,17 @@
   },
   {
    "id": "propagandist_m3",
-   "name": "Poster campaigns",
+   "name": "Bold design",
    "kind": "notable",
    "branch": "Propagandist",
    "x": 708,
    "y": 0,
    "colour": "#e0b84c",
    "effects": {
-    "poster_interest_pct": 15
+    "poster_quality": 0.4,
+    "poster_interest_pct": 10
    },
-   "description": "+15% interest from posters.",
+   "description": "+0.4 poster quality. +10% interest from posters.",
    "links": []
   },
   {
@@ -653,17 +656,17 @@
   },
   {
    "id": "organiser_m3",
-   "name": "Branch culture",
+   "name": "Many hands",
    "kind": "notable",
    "branch": "Organiser",
    "x": 0,
    "y": 708,
    "colour": "#7ac46a",
    "effects": {
-    "drift_pct": -20,
-    "reading_commitment_bonus": 2
+    "perk_slots": 1,
+    "drift_pct": -10
    },
-   "description": "Commitment fades 20% slower. +2 commitment from each reading group.",
+   "description": "+1 active perk slot. Commitment fades 10% slower.",
    "links": []
   },
   {
@@ -869,9 +872,10 @@
    "y": 0,
    "colour": "#6a9be0",
    "effects": {
-    "decay_pct": -25
+    "perk_slots": 1,
+    "decay_pct": -15
    },
-   "description": "Support fades 25% slower.",
+   "description": "+1 active perk slot. Support fades 15% slower.",
    "links": []
   },
   {

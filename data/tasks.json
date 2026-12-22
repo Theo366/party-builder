@@ -22,20 +22,31 @@
     "skill": "paper_sales",
     "max": 4,
     "requires_unlock": "newspaper",
-    "description": "Sells the party paper every day for money and support."
+    "description": "Sells the party paper every day for money and support.",
+    "also_skills": [
+      "article_writing"
+    ]
   },
   {
     "id": "poster_design",
     "name": "Design posters",
     "skill": "poster_design",
-    "max": 1,
-    "description": "Your favourite designer makes every new poster. Designing again and again makes them better at it."
+    "max": 6,
+    "description": "Designs posters. Each designer needs 4-7 days' rest after a design, so a bigger team means fresher posters. Practice makes them better."
+  },
+  {
+    "id": "social_media",
+    "name": "Social media team",
+    "skill": "social_media",
+    "max": 6,
+    "requires_action": "social_media",
+    "description": "Makes posts for the party's accounts. Each needs 4-7 days' rest after a post. Practice makes their posts better."
   },
   {
     "id": "postering",
     "name": "Postering crew",
     "skill": "postering",
     "max": 8,
-    "description": "Who goes out postering. If nobody is picked, everyone goes. Each outing makes them faster."
+    "description": "Who goes out postering. If nobody is in the crew, everyone goes. Each outing makes them faster."
   }
 ]

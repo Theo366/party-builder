@@ -86,14 +86,43 @@ func _perks() -> void:
 	var pp := int(Game.player.get("perk_points", 0))
 	if pp > 0:
 		content.add_child(UiKit.button("Choose a perk (%d point%s waiting)" % [pp, "" if pp == 1 else "s"], func(): close_panel(); get_parent().get_parent().perk_choice.open_choice()))
+	content.add_child(UiKit.label("Active perks: %d of %d slots. Only active perks count. Switch them any time; skill-tree nodes Many hands and Long game add a slot each." % [Game.active_perks().size(), Game.perk_slots()], 22, UiKit.QUIET))
 	if perks.is_empty():
 		content.add_child(UiKit.label("No perks yet.", 24, UiKit.QUIET))
+	var ordered: Array = []
 	for id in perks:
+		if Game.is_perk_active(id):
+			ordered.append(id)
+	for id in perks:
+		if not id in ordered:
+			ordered.append(id)
+	var shown_header := ""
+	for id in ordered:
 		if not Data.perks.has(id):
 			continue
+		var on := Game.is_perk_active(id)
+		var header := "Active" if on else "Collection"
+		if header != shown_header:
+			content.add_child(UiKit.label(header, 24, UiKit.INK))
+			shown_header = header
 		var p: Dictionary = Data.perks[id]
 		var col := UiKit.card_column(content)
-		col.add_child(UiKit.label(p["name"], 26, UiKit.RED.lightened(0.3)))
+		col.add_child(UiKit.label(p["name"], 26, UiKit.RED.lightened(0.3) if on else UiKit.QUIET))
 		col.add_child(UiKit.label(p["description"], 20))
+		if p.get("drawback", "") != "":
+			col.add_child(UiKit.label("But: " + p["drawback"], 18, UiKit.BAD))
 		col.add_child(UiKit.label("Starting perk" if p.get("kind", "") == "starting" else String(p.get("rarity", "common")).capitalize() + " perk", 18, UiKit.QUIET))
+		if p.get("one_off", false):
+			col.add_child(UiKit.label("One-off: already done, needs no slot.", 18, UiKit.QUIET))
+		else:
+			var b := UiKit.button("Put away" if on else "Make active", _toggle_perk.bind(id, not on))
+			b.disabled = not on and Game.active_perks().size() >= Game.perk_slots()
+			col.add_child(b)
 	content.add_child(UiKit.label("You earn perk points from party goals, district milestones (25% and 50%) and won campaigns.", 20, UiKit.QUIET))
+
+
+func _toggle_perk(id: String, on: bool) -> void:
+	var why := Game.set_perk_active(id, on)
+	if why != "":
+		Game.notice.emit(why)
+	_switch("perks")
